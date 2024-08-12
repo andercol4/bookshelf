@@ -22,7 +22,7 @@ class Book < ApplicationRecord
   belongs_to :publication, optional: true
 
   has_one_attached :cover_image do |attachable|
-    attachable.variant :thumb, resize_to_limit: [100, 100]
+    attachable.variant(:thumb, resize_to_limit: [100, 100])
   end
 
   accepts_nested_attributes_for :book_copies, reject_if: :all_blank, allow_destroy: true

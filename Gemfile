@@ -34,7 +34,7 @@ gem 'image_processing', '~> 1.2'
 
 gem 'epub-parser'
 
-gem 'rubocop', require: false
+gem 'rubocop', '1.61.0', require: false
 
 gem 'rubocop-airbnb', require: false
 # Use Redis adapter to run Action Cable in production

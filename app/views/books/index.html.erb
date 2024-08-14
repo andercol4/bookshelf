@@ -1,11 +1,14 @@
 <div class="container">
-  <p>
-    <%= link_to "New Book", new_book_path %>
-  </p>
-  <div class="grid-row-auto">
-    <% @books.each do |book| %>
-      <%= render "book_card",  book: book %>
+  <%= turbo_frame_tag "NewBook" do %>
+    <p>
+      <%= link_to "New Book", new_book_path %>
+    </p>
+  <% end %>
+  <div class="flex flex-wrap justify-center mt-10">
+    <%= turbo_frame_tag "BookList" do %>
+      <%= render @books %>
     <% end %>
   </div>
 
 </div>
+

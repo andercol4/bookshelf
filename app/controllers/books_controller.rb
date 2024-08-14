@@ -14,11 +14,15 @@ class BooksController < ApplicationController
 
   def create
     @book = Book.new
+    binding.pry
     @book.assign_attributes(book_params)
-    if @book.save
-      redirect_to book_path(@book)
-    else
-      raise "TODO"
+    respond_to do |format|
+      if @book.save
+        format.turbo_stream
+      else
+        flash.alert = @book.errors.full_messages.join(", ")
+        format.turbo_stream { render "show_errors" }
+      end
     end
   end
 
@@ -47,6 +51,7 @@ class BooksController < ApplicationController
   def book_params
     params.require(:book).permit(
       :title, :description, :cover_image,
+      author_ids: [],
       book_copies_attributes: [:id, :_destroy, :book_format, :file]
     )
   end
@@ -54,5 +59,4 @@ class BooksController < ApplicationController
   def find_book
     @book = Book.find(params[:id])
   end
-
 end

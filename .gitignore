@@ -40,3 +40,6 @@ node_modules
 
 # Ignore the test coverage file
 /coverage
+
+.DS_Store
+/.vscode

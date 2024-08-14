@@ -2,6 +2,12 @@
 @tailwind components;
 @tailwind utilities;
 
+
+@layer components {
+  .nav-primary {
+    @apply text-lg no-underline text-grey-darkest hover: text-blue-dark ml-2;
+  }
+}
 /*
 
 @layer components {

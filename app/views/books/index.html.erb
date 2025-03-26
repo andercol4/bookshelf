@@ -1,14 +1,14 @@
 <div class="container">
   <%= turbo_frame_tag "NewBook" do %>
-    <p>
-      <%= link_to "New Book", new_book_path %>
-    </p>
+    <%= link_to "New Book", new_book_path %>
+    <%= link_to "Import from epub", new_import_books_path %>
   <% end %>
-  <div class="flex flex-wrap justify-center mt-10">
+  <div class="flex flex-wrap justify-center mt-10 grid gap-2 mb-6 md:grid-cols-5">
     <%= turbo_frame_tag "BookList" do %>
+    <div>
       <%= render @books %>
+    </div>
     <% end %>
   </div>
 
 </div>
-

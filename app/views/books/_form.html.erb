@@ -1,30 +1,5 @@
-<div data-controller="nested-form">
-  <%= form_with model: @book do |f| %>
-    <template data-target="nested-form.template">
-      <%= f.fields_for :book_copies, child_index: "NEW_RECORD" do |book_copy_fields| %>
-        <%= render "book_copy_fields", form: book_copy_fields %>
-      <% end %>
-    </template>
-
-    <%= f.label :title %>
-    <%= f.text_field :title %>
-
-    <%= f.label :description %>
-    <%= f.text_field :description %>
-
-    <%= f.label :cover_image %>
-    <%= f.file_field  :cover_image %>
-
-    <%= f.label :authors %>
-    <%= f.collection_select :author_ids, Author.all, :id, :name, {prompt: true}, {multiple: true} %>
-
-    <%= f.fields_for :book_copies do |book_copy_fields| %>
-        <%= render "book_copy_fields", form: book_copy_fields %>
-    <% end %>
-    <div class="mb-3" data-target="nested-form.links">
-      <%= link_to "Add Book Copy", "#", class: "btn", data: { action: "click->nested-form#add_association" } %>
-    </div>
-
-    <%= f.submit %>
+  <%= form_with url: import_from_epub_books_path do |f| %>
+    <%= f.label :file, "Select EPUB file" %>
+    <%= f.file_field :file %>
+    <%= f.submit "Import" %>
   <% end %>
-</div>

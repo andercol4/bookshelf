@@ -3,7 +3,12 @@ Rails.application.routes.draw do
   root to: "books#index"
 
   resources :libraries
-  resources :books
+  resources :books do
+    collection do
+      get :new_import
+      post :import_from_epub
+    end
+  end
   resources :authors
   resources :series
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html

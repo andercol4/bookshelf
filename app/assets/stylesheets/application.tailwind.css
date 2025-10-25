@@ -10,6 +10,9 @@
   .btn {
     @apply bg-stone-50 border border-indigo-700 rounded-md px-2 text-indigo-700;
   }
+  .btn:hover {
+    @apply border-stone-50 border bg-indigo-600 text-stone-50;
+  }
 }
 /*
 

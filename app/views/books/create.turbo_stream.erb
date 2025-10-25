@@ -1,7 +1,6 @@
 <%= turbo_stream.prepend "BookList" do %>
-  <%= render @book %>
+<%= render @book %>
 <% end %>
 <%= turbo_stream.update "NewBook" do %>
-  <%= link_to "New Book", new_book_path %>
-  <%= link_to "Import from epub", new_import_books_path %>
+  <%= render "new_book_links" %>
 <% end %>

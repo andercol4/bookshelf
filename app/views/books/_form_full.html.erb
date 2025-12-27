@@ -22,7 +22,7 @@
     <%= render "book_copy_fields", form: book_copy_fields %>
     <% end %>
     <div class="mb-3" data-target="nested-form.links">
-      <%= link_to "Add Book Copy", "#", class: "btn", data: { action: "click->nested-form#add_association" } %>
+      <%= link_to "Add Book Copy", "#", class: "bg-stone-50 border border-indigo-700 rounded-md px-2 text-indigo-700 hover:border-stone-50 hover:bg-indigo-600 hover:text-stone-50", data: { action: "click->nested-form#add_association" } %>
     </div>
 
     <%= f.submit %>

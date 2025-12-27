@@ -1,13 +1,10 @@
-<div class="container">
+<div class="container mx-auto px-4">
   <%= turbo_frame_tag "NewBook" do %>
     <%= render "new_book_links" %>
   <% end %>
-  <div class="flex flex-wrap justify-center mt-10 grid gap-2 mb-6 md:grid-cols-5">
-    <%= turbo_frame_tag "BookList" do %>
-    <div>
+  <%= turbo_frame_tag "BookList" do %>
+    <div class="flex flex-wrap justify-center mt-10 grid gap-2 mb-6 md:grid-cols-5">
       <%= render @books %>
     </div>
-    <% end %>
-  </div>
-
+  <% end %>
 </div>

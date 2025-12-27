@@ -11,6 +11,12 @@
 #
 # Configure Using Gemfile
 # gem "pg"
+
+sqlite: &sqlite
+  adapter: sqlite3
+  pool: 5
+  timeout: 5000
+
 #
 default: &default
   adapter: postgresql
@@ -23,8 +29,9 @@ default: &default
   pool: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
 
 development:
-  <<: *default
-  database: bookshelf_development
+  primary:
+    <<: *default
+    database: bookshelf_development
 
   # The specified database role being used to connect to PostgreSQL.
   # To create additional roles in PostgreSQL see `$ createuser --help`.

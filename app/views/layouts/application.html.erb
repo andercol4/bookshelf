@@ -1,33 +1,35 @@
 <!DOCTYPE html>
 <html>
-  <head>
-    <title>Bookshelf</title>
-    <meta name="viewport" content="width=device-width,initial-scale=1">
-    <%= csrf_meta_tags %>
-    <%= csp_meta_tag %>
-    <%= stylesheet_link_tag "tailwind", "inter-font", "data-turbo-track": "reload" %>
 
-    <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
-    <%= javascript_importmap_tags %>
-  </head>
+<head>
+  <title>Bookshelf</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <%= csrf_meta_tags %>
+  <%= csp_meta_tag %>
+  <%= stylesheet_link_tag "tailwind", "data-turbo-track": "reload" %>
 
-  <body>
+  <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
+  <%= javascript_importmap_tags %>
+</head>
+
+<body>
   <nav class="font-sans flex flex-col text-center sm:flex-row sm:text-left sm:justify-between py-4 px-6 bg-white shadow sm:items-baseline w-full">
     <div class="mb-2 sm:mb-0">
       <%= link_to "BookShelf", root_path, {class: "text-2xl no-underline text-gray-900 hover:text-blue-900"} %>
     </div>
     <div>
-      <%= link_to "Shelf", books_path, {class: "nav-primary"} %>
-      <%= link_to "Authors", authors_path, {class: "nav-primary"} %>
+      <%= link_to "Shelf", books_path, {class: "text-lg no-underline text-gray-900 hover:text-blue-900 ml-2"} %>
+      <%= link_to "Authors", authors_path, {class: "text-lg no-underline text-gray-900 hover:text-blue-900 ml-2"} %>
       <% if user_signed_in? %>
 
-        <%= link_to "Sign out", destroy_user_session_path, {class: "nav-primary", data: { "turbo-method": :delete }} %>
+      <%= link_to "Sign out", destroy_user_session_path, {class: "text-lg no-underline text-gray-900 hover:text-blue-900 ml-2", data: { "turbo-method": :delete }} %>
       <% end %>
     </div>
   </nav>
-    <%= turbo_frame_tag "flash_alerts" do %>
-      <%= render "layouts/flash_alerts" %>
-    <% end %>
-    <%= yield %>
-  </body>
+  <%= turbo_frame_tag "flash_alerts" do %>
+  <%= render "layouts/flash_alerts" %>
+  <% end %>
+  <%= yield %>
+</body>
+
 </html>

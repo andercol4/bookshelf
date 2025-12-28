@@ -1,11 +1,26 @@
-<%= form_with model: @author do |form| %>
+<%= form_with(model: author, class: "space-y-4") do |f| %>
+  <% if author.errors.any? %>
+    <div class="p-3 rounded bg-red-50 border border-red-200 text-red-800">
+      <p class="font-semibold"><%= pluralize(author.errors.count, "error") %> prohibited this author from being saved:</p>
+      <ul class="list-disc list-inside">
+        <% author.errors.full_messages.each do |msg| %>
+          <li><%= msg %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
 
-  <%= form.label :first_name %>
-  <%= form.text_field :first_name %>
+  <div>
+    <%= f.label :first_name, class: "block text-sm font-medium text-gray-700" %>
+    <%= f.text_field :first_name, class: "mt-1 block w-full rounded border-gray-300" %>
+  </div>
 
-  <%= form.label :last_name %>
-  <%= form.text_field :last_name %>
+  <div>
+    <%= f.label :last_name, class: "block text-sm font-medium text-gray-700" %>
+    <%= f.text_field :last_name, class: "mt-1 block w-full rounded border-gray-300" %>
+  </div>
 
-  <%= form.submit %>
-
+  <div>
+    <%= f.submit (author.new_record? ? "Create Author" : "Save"), class: "px-4 py-2 rounded bg-blue-600 text-white hover:bg-blue-700" %>
+  </div>
 <% end %>

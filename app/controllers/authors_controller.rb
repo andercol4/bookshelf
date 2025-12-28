@@ -3,6 +3,8 @@ class AuthorsController < ApplicationController
 
   def index
     @authors = Author.all
+    # For the NewAuthor turbo frame form on index
+    @author = Author.new
   end
 
   def show
@@ -13,10 +15,22 @@ class AuthorsController < ApplicationController
   end
 
   def create
-    @author = Author.new(author_params)
-    @author.save
+    author_params_permitted = author_params
+    @author = Author.new(author_params_permitted)
     respond_to do |format|
-      format.turbo_stream
+      if @author.save
+        format.turbo_stream
+        format.html { redirect_to authors_path, notice: "Author created" }
+      else
+        format.turbo_stream do
+          render turbo_stream: turbo_stream.replace(
+            "NewAuthor",
+            partial: "authors/form",
+            locals: { author: @author }
+          ), status: :unprocessable_entity
+        end
+        format.html { render :new, status: :unprocessable_entity }
+      end
     end
   end
 

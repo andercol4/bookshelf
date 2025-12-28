@@ -1,6 +1,9 @@
-<div>
-  <h1 class="font-bold text-4xl">Authors#new</h1>
-  <%= turbo_frame_tag("NewAuthor") do %>
-    <%= render "form"%>
-  <% end %>
+<div class="max-w-2xl mx-auto p-6">
+  <h1 class="text-2xl font-bold mb-4">New Author</h1>
+  <div id="NewAuthor" class="p-4 rounded border bg-white">
+    <%= render "form", author: @author %>
+  </div>
+  <div class="mt-4">
+    <%= link_to "Back to Authors", authors_path, class: "text-blue-600 hover:underline" %>
+  </div>
 </div>

@@ -1,3 +1,2 @@
-<%= turbo_stream.prepend "AuthorList" do %>
-  <%= render @author %>
-<% end %>
+<%= turbo_stream.prepend "AuthorList", render(@author) %>
+<%= turbo_stream.replace "NewAuthor", partial: "authors/form", locals: { author: Author.new } %>

@@ -1,33 +1,7 @@
 <div class="min-h-screen bg-stone-100">
-  <div class="flex">
-    <!-- Left Sidebar -->
-    <aside class="w-72 shrink-0 bg-white border-r border-stone-200 min-h-screen p-4">
-      <h1 class="text-xl font-semibold text-stone-900 mb-4">Books</h1>
-
-      <%= turbo_frame_tag "NewBook" do %>
-        <%= render "new_book_links" %>
-      <% end %>
-
-      <div class="mt-6">
-        <h2 class="text-sm font-medium text-stone-700 mb-2">Upload EPUB</h2>
-        <%= form_with url: import_from_epub_books_path, method: :post, html: { multipart: true, class: "space-y-3" }, data: { turbo_stream: true } do %>
-          <div>
-            <%= file_field_tag :file, accept: ".epub", class: "block w-full text-sm text-stone-700 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100" %>
-          </div>
-          <div>
-            <%= submit_tag "Import EPUB", class: "w-full bg-indigo-600 text-white rounded-md py-2 px-3 hover:bg-indigo-700 transition" %>
-          </div>
-        <% end %>
-      </div>
-    </aside>
-
-    <!-- Main Content -->
-    <main class="flex-1 p-6">
-      <%= turbo_frame_tag "BookList" do %>
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-          <%= render @books %>
-        </div>
-      <% end %>
-    </main>
-  </div>
+  <%= turbo_frame_tag "BookList" do %>
+    <div class=" flex justify-items-start grid sm:grid-cols-1 xl:grid-cols-3 gap-2">
+      <%= render @books %>
+    </div>
+  <% end %>
 </div>

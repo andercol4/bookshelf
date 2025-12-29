@@ -15,7 +15,7 @@
 </head>
 
 <body>
-  <nav class="font-sans flex flex-col text-center sm:flex-row sm:text-left sm:justify-between py-4 px-6 bg-white shadow sm:items-baseline w-full">
+  <nav class="font-sans flex flex-col text-center sm:flex-row sm:text-left sm:justify-between py-4 px-6 bg-slate-300 shadow sm:items-baseline w-full">
     <div class="mb-2 sm:mb-0">
       <%= link_to "BookShelf", root_path, {class: "text-2xl no-underline text-gray-900 hover:text-blue-900"} %>
     </div>
@@ -28,10 +28,54 @@
       <% end %>
     </div>
   </nav>
-  <%= turbo_frame_tag "flash_alerts" do %>
-  <%= render "layouts/flash_alerts" %>
-  <% end %>
-  <%= yield %>
+
+  <div class="flex ">
+    <!-- Left Sidebar -->
+    <div class=" border border-t-2 border-slate-500 w-72 shrink-0 bg-slate-200  border-r border-stone-200 min-h-screen py-4 px-0 m-0">
+      <div class="divide-y divide-gray-200 bg-white shadow rounded mx-0">
+        <%= link_to books_path do %>
+          <div class="px-4 py-3 grid gap-4 border-b-2 border-slate-200">
+            <span class="text-sm font-medium text-gray-500">Books</span>
+          </div>
+        <% end %>
+        <%= link_to authors_path do %>
+          <div class="px-4 py-3 grid gap-4 border-b-2 border-slate-200">
+            <span class="text-sm font-medium text-gray-500">Authors</span>
+          </div>
+        <% end %>
+        <div class="px-4 py-3 grid  gap-4 border-b-2 border-slate-200">
+          <span class="text-sm font-medium text-gray-500">Series</span>
+        </div>
+        <div class="px-4 py-3 grid  gap-4 border-b-2 border-slate-200">
+          <span class="text-sm font-medium text-gray-500">Publishers</span>
+        </div>
+      </div>
+
+      <%#= turbo_frame_tag "NewBook" do %>
+        <%#= render "books/new_book_links" %>
+      <%# end %>
+
+      <div class="mt-6">
+        <h2 class="text-sm font-medium text-stone-700 mb-2">Upload EPUB</h2>
+        <%= form_with url: import_from_epub_books_path, method: :post, html: { multipart: true, class: "space-y-3" }, data: { turbo_stream: true } do %>
+          <div>
+            <%= file_field_tag :file, accept: ".epub", class: "block w-full text-sm text-stone-700 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100" %>
+          </div>
+          <div>
+            <%= submit_tag "Import EPUB", class: "w-full bg-indigo-600 text-white rounded-md py-2 px-3 hover:bg-indigo-700 transition" %>
+          </div>
+        <% end %>
+      </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="flex-1 p-6">
+      <%= turbo_frame_tag "flash_alerts" do %>
+        <%= render "layouts/flash_alerts" %>
+      <% end %>
+      <%= yield %>
+    </div>
+  </div>
 </body>
 
 </html>

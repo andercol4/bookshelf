@@ -8,10 +8,8 @@ class EpubImportService
   end
 
   def call
-    book = Book.new
-
     epub = EPUB::Parser.parse(file.path)
-    book.title = epub.metadata.title
+    book = Book.find_or_initialize_by(title: epub.metadata.title)
 
     authors = epub.metadata.creators.map(&:content)
     authors.each do |author|

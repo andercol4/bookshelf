@@ -18,4 +18,19 @@ class EpubImportServiceTest < ActiveSupport::TestCase
     copy = book.book_copies.first
     assert copy.file.attached?
   end
+
+  test "reuses an existing book with a matching title instead of creating a new one" do
+    existing = Book.create!(title: "Fellowship of the Ring", authors: [Author.create!(first_name: "J.R.R.", last_name: "Tolkien")])
+    existing.book_copies.create!(book_format: :physical)
+    file = fixture_file_upload("sample.epub", "application/epub+zip")
+
+    book = assert_no_difference -> { Book.count } do
+      assert_difference -> { BookCopy.count } => 1 do
+        EpubImportService.call(file)
+      end
+    end
+
+    assert_equal existing.id, book.id
+    assert_equal 2, book.book_copies.count
+  end
 end

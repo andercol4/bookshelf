@@ -1,0 +1,46 @@
+require "test_helper"
+
+class M4bImportServiceTest < ActiveSupport::TestCase
+  include ActionDispatch::TestProcess::FixtureFile
+
+  test "fills title, author and cover image from metadata" do
+    file = fixture_file_upload("sample.m4b", "audio/x-m4b")
+
+    book = assert_difference -> { Book.count } => 1, -> { Author.count } => 1, -> { BookCopy.count } => 1 do
+      M4bImportService.call(file)
+    end
+
+    assert_equal "The Hobbit", book.title
+    assert_equal ["J.R.R. Tolkien"], book.authors.map(&:name)
+    assert book.cover_image.attached?
+    assert_equal "image/jpeg", book.cover_image.blob.content_type
+
+    copy = book.book_copies.first
+    assert_equal "audiobook", copy.book_format
+    assert copy.file.attached?
+  end
+
+  test "falls back to the album artist when artist is blank" do
+    file = fixture_file_upload("sample_album_artist.m4b", "audio/x-m4b")
+
+    book = M4bImportService.call(file)
+
+    assert_equal "The Silmarillion", book.title
+    assert_equal ["Christopher Tolkien"], book.authors.map(&:name)
+  end
+
+  test "reuses an existing book with a matching title instead of creating a new one" do
+    existing = Book.create!(title: "The Hobbit", authors: [Author.create!(first_name: "J.R.R.", last_name: "Tolkien")])
+    existing.book_copies.create!(book_format: :ereader)
+    file = fixture_file_upload("sample.m4b", "audio/x-m4b")
+
+    book = assert_no_difference -> { Book.count } do
+      assert_difference -> { BookCopy.count } => 1 do
+        M4bImportService.call(file)
+      end
+    end
+
+    assert_equal existing.id, book.id
+    assert_equal 2, book.book_copies.count
+  end
+end

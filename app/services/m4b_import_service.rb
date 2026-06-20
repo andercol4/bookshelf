@@ -15,12 +15,12 @@ class M4bImportService
   end
 
   def call
-    book = Book.new
+    book = nil
 
     # m4b is an MP4 audio container, so read its metadata with TagLib's MP4 reader.
     TagLib::MP4::File.open(file.path) do |m4b|
       tag = m4b.tag
-      book.title = tag.title
+      book = Book.find_or_initialize_by(title: tag.title)
 
       # Prefer the artist tag for the author, falling back to the album artist
       # (aART) tag when artist is blank.

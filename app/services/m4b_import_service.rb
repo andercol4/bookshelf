@@ -1,0 +1,56 @@
+class M4bImportService
+  COVER_ART_FORMATS = {
+    TagLib::MP4::CoverArt::JPEG => ["jpg", "image/jpeg"],
+    TagLib::MP4::CoverArt::PNG => ["png", "image/png"],
+    TagLib::MP4::CoverArt::BMP => ["bmp", "image/bmp"],
+    TagLib::MP4::CoverArt::GIF => ["gif", "image/gif"]
+  }.freeze
+
+  def self.call(file)
+    new(file).call
+  end
+
+  def initialize(file)
+    @file = file
+  end
+
+  def call
+    book = Book.new
+
+    # m4b is an MP4 audio container, so read its metadata with TagLib's MP4 reader.
+    TagLib::MP4::File.open(file.path) do |m4b|
+      tag = m4b.tag
+      book.title = tag.title
+
+      # Prefer the artist tag for the author, falling back to the album artist
+      # (aART) tag when artist is blank.
+      author_name = tag.artist.presence || tag.item_map["aART"]&.to_string_list&.first
+      if author_name.present?
+        first_name, last_name = author_name.split(' ', 2)
+        author = Author.find_or_create_by(first_name:, last_name:)
+        book.authors << author unless book.authors.include?(author)
+      end
+
+      cover = tag.item_map["covr"]&.to_cover_art_list&.first
+      if cover
+        extension, content_type = COVER_ART_FORMATS.fetch(cover.format, ["jpg", "image/jpeg"])
+        book.cover_image.attach(
+          io: StringIO.new(cover.data),
+          filename: "cover.#{extension}",
+          content_type:
+        )
+      end
+    end
+
+    book_copy = book.book_copies.build(book_format: :audiobook)
+    book_copy.file.attach(file)
+    book.save
+    book_copy.save
+
+    book
+  end
+
+  private
+
+  attr_reader :file
+end

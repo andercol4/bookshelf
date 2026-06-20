@@ -1,0 +1,74 @@
+# Name of your application. Used to uniquely configure containers.
+service: bookshelf
+
+# Name of the container image.
+image: <github-user>/bookshelf
+
+# Deploy to these servers.
+servers:
+  web:
+    - <home-server-ip-or-hostname>
+
+# Enable SSL auto certification via Let's Encrypt and allow for multiple apps on a single web server.
+# Remove this section when using multiple web servers and ensure you terminate SSL at your load balancer.
+#
+# Note: If using Cloudflare, set encryption mode in SSL/TLS setting to "Full" to enable CF-to-app encryption.
+proxy:
+  ssl: true
+  host: <your-domain>
+  # Proxy connects to your container on port 80 by default.
+  app_port: 3000
+
+# Credentials for your image host.
+registry:
+  server: ghcr.io
+  username: <github-user>
+
+  # Always use an access token rather than real password (pulled from .kamal/secrets).
+  password:
+    - KAMAL_REGISTRY_PASSWORD
+
+# Configure builder setup.
+builder:
+  # Build for both common home-server architectures until the server's arch is confirmed.
+  arch:
+    - amd64
+    - arm64
+
+# Inject ENV variables into containers (secrets come from .kamal/secrets).
+env:
+  clear:
+    RAILS_LOG_LEVEL: info
+    DB_HOST: bookshelf-db
+    APP_HOST: <your-domain>
+
+  secret:
+    - RAILS_MASTER_KEY
+    - BOOKSHELF_DATABASE_PASSWORD
+
+# Aliases are triggered with "bin/kamal <alias>". You can overwrite arguments on invocation:
+# "bin/kamal app logs -r job" will tail logs from the first server in the job section.
+aliases:
+  shell: app exec --interactive --reuse "bash"
+  console: app exec --interactive --reuse "bin/rails console"
+  dbc: app exec --interactive --reuse "bin/rails dbconsole"
+
+# Use a persistent storage volume so Active Storage uploads (epub/m4b/m4a files)
+# survive container replacement on every deploy.
+volumes:
+  - "bookshelf_storage:/rails/storage"
+
+# Use accessory services (secrets come from .kamal/secrets).
+accessories:
+  db:
+    image: postgres:16
+    host: <home-server-ip-or-hostname>
+    port: 5432
+    env:
+      clear:
+        POSTGRES_USER: bookshelf
+        POSTGRES_DB: bookshelf_production
+      secret:
+        - POSTGRES_PASSWORD
+    directories:
+      - data:/var/lib/postgresql/data

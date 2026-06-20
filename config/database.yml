@@ -92,3 +92,4 @@ production:
   database: bookshelf_production
   username: bookshelf
   password: <%= ENV["BOOKSHELF_DATABASE_PASSWORD"] %>
+  host: <%= ENV.fetch("DB_HOST", "localhost") %>

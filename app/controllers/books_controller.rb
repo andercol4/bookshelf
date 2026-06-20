@@ -1,5 +1,12 @@
 class BooksController < ApplicationController
-  before_action :find_book, except: [:index, :new, :create, :import_from_epub, :import_from_m4b, :new_import]
+  before_action :find_book, except: [:index, :new, :create, :import, :new_import]
+
+  IMPORT_SERVICES_BY_EXTENSION = {
+    "epub" => EpubImportService,
+    "m4a" => M4bImportService,
+    "mp4" => M4bImportService,
+    "m4b" => M4bImportService
+  }.freeze
 
   def index
     @books = Book.all
@@ -25,25 +32,21 @@ class BooksController < ApplicationController
     end
   end
 
-  def import_from_epub
+  def import
     file = params[:file]
     return unless file
 
-    @book = EpubImportService.call(file)
+    extension = File.extname(file.original_filename).delete_prefix(".").downcase
+    service = IMPORT_SERVICES_BY_EXTENSION[extension]
 
     respond_to do |format|
-      format.turbo_stream { render :create }
-    end
-  end
-
-  def import_from_m4b
-    file = params[:file]
-    return unless file
-
-    @book = M4bImportService.call(file)
-
-    respond_to do |format|
-      format.turbo_stream { render :create }
+      if service
+        @book = service.call(file)
+        format.turbo_stream { render :create }
+      else
+        flash.alert = "Unsupported file type: #{extension}"
+        format.turbo_stream { render "show_errors" }
+      end
     end
   end
 

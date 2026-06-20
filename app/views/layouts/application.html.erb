@@ -56,13 +56,13 @@
       <%# end %>
 
       <div class="mt-6">
-        <h2 class="text-sm font-medium text-stone-700 mb-2">Upload EPUB</h2>
-        <%= form_with url: import_from_epub_books_path, method: :post, html: { multipart: true, class: "space-y-3" }, data: { turbo_stream: true } do %>
+        <h2 class="text-sm font-medium text-stone-700 mb-2">Import Book</h2>
+        <%= form_with url: import_books_path, method: :post, html: { multipart: true, class: "space-y-3" }, data: { turbo_stream: true } do %>
           <div>
-            <%= file_field_tag :file, accept: ".epub", class: "block w-full text-sm text-stone-700 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100" %>
+            <%= file_field_tag :file, accept: ".epub,.m4a,.mp4,.m4b", class: "block w-full text-sm text-stone-700 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100" %>
           </div>
           <div>
-            <%= submit_tag "Import EPUB", class: "w-full bg-indigo-600 text-white rounded-md py-2 px-3 hover:bg-indigo-700 transition" %>
+            <%= submit_tag "Import", class: "w-full bg-indigo-600 text-white rounded-md py-2 px-3 hover:bg-indigo-700 transition" %>
           </div>
         <% end %>
 

@@ -1,6 +1,5 @@
 <% m4b = local_assigns[:format].to_s == "m4b" %>
-<% url = m4b ? import_from_m4b_books_path : import_from_epub_books_path %>
-  <%= form_with url: url do |f| %>
+  <%= form_with url: import_books_path do |f| %>
     <%= f.label :file, m4b ? "Select M4B file" : "Select EPUB file" %>
     <%= f.file_field :file %>
     <%= f.submit "Import" %>

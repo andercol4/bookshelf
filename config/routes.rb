@@ -7,6 +7,7 @@ Rails.application.routes.draw do
     collection do
       get :new_import
       post :import_from_epub
+      post :import_from_m4b
     end
   end
   resources :authors

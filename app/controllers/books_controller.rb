@@ -1,5 +1,5 @@
 class BooksController < ApplicationController
-  before_action :find_book, except: [:index, :new, :create, :import_from_epub, :new_import]
+  before_action :find_book, except: [:index, :new, :create, :import_from_epub, :import_from_m4b, :new_import]
 
   def index
     @books = Book.all
@@ -49,6 +49,55 @@ class BooksController < ApplicationController
     @book.save
     book_copy.save
     File.delete(path) if File.exist?(path)
+    respond_to do |format|
+      format.turbo_stream { render :create }
+    end
+  end
+
+  COVER_ART_FORMATS = {
+    TagLib::MP4::CoverArt::JPEG => ["jpg", "image/jpeg"],
+    TagLib::MP4::CoverArt::PNG => ["png", "image/png"],
+    TagLib::MP4::CoverArt::BMP => ["bmp", "image/bmp"],
+    TagLib::MP4::CoverArt::GIF => ["gif", "image/gif"]
+  }.freeze
+
+  def import_from_m4b
+    debugger
+    @book = Book.new
+    file = params[:file]
+    return unless file
+
+    # m4b is an MP4 audio container, so read its metadata with TagLib's MP4 reader.
+    TagLib::MP4::File.open(file.path) do |m4b|
+      debugger
+      tag = m4b.tag
+      @book.title = tag.title
+
+      # Prefer the artist tag for the author, falling back to the album artist
+      # (aART) tag when artist is blank.
+      author_name = tag.artist.presence || tag.item_map["aART"]&.to_string_list&.first
+      if author_name.present?
+        first_name, last_name = author_name.split(' ', 2)
+        author = Author.find_or_create_by(first_name:, last_name:)
+        @book.authors << author unless @book.authors.include?(author)
+      end
+
+      cover = tag.item_map["covr"]&.to_cover_art_list&.first
+      if cover
+        extension, content_type = COVER_ART_FORMATS.fetch(cover.format, ["jpg", "image/jpeg"])
+        @book.cover_image.attach(
+          io: StringIO.new(cover.data),
+          filename: "cover.#{extension}",
+          content_type:
+        )
+      end
+    end
+
+    book_copy = @book.book_copies.build(book_format: :audiobook)
+    book_copy.file.attach(file)
+    @book.save
+    book_copy.save
+
     respond_to do |format|
       format.turbo_stream { render :create }
     end

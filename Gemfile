@@ -34,6 +34,9 @@ gem 'image_processing', '~> 1.2'
 
 gem 'epub-parser'
 
+# Reads audio metadata (title, artist, cover art) from m4b/m4a files
+gem 'taglib-ruby', require: 'taglib'
+
 gem 'rubocop', '1.61.0', require: false
 
 gem 'rubocop-airbnb', require: false
@@ -78,4 +81,5 @@ group :test do
   gem 'simplecov', require: false
   gem "capybara"
   gem "selenium-webdriver"
+  gem 'minitest', '5.27.0'
 end

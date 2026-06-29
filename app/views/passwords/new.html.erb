@@ -1,0 +1,16 @@
+<div class="grid gap-2 mb-6 md:grid-cols-5">
+  <h2 class="p-6 text-4xl">Forgot your password?</h2>
+
+  <%= form_with url: passwords_path, html: { class: "m-6 col-span-4" } do |form| %>
+    <div class="m-2">
+      <%= form.label :email_address, "Email", class: "block mb-2 text-sm font-medium text-gray-900" %>
+      <%= form.email_field :email_address, required: true, autofocus: true, autocomplete: "username",
+            class: "bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5" %>
+    </div>
+
+    <div class="actions m-2">
+      <%= form.submit "Email reset instructions",
+            class: "bg-stone-50 border border-indigo-700 rounded-md px-2 text-indigo-700 hover:border-stone-50 hover:bg-indigo-600 hover:text-stone-50" %>
+    </div>
+  <% end %>
+</div>

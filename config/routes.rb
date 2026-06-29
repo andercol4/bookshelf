@@ -1,5 +1,7 @@
 Rails.application.routes.draw do
-  devise_for :users
+  resource :session, only: [:new, :create, :destroy]
+  resources :passwords, param: :token, only: [:new, :create, :edit, :update]
+  resources :invitations, param: :token, only: [:new, :create, :show, :update]
   root to: "books#index"
 
   resources :libraries

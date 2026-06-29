@@ -1,10 +1,8 @@
 require "test_helper"
 
 class BooksControllerTest < ActionDispatch::IntegrationTest
-  include Devise::Test::IntegrationHelpers
-
   setup do
-    sign_in users(:one)
+    sign_in_as users(:one)
   end
 
   test "import with an epub file fills title, author and cover image from metadata" do

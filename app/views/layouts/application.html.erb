@@ -22,9 +22,8 @@
     <div>
       <%= link_to "Shelf", books_path, {class: "text-lg no-underline text-gray-900 hover:text-blue-900 ml-2"} %>
       <%= link_to "Authors", authors_path, {class: "text-lg no-underline text-gray-900 hover:text-blue-900 ml-2"} %>
-      <% if user_signed_in? %>
-
-      <%= link_to "Sign out", destroy_user_session_path, {class: "text-lg no-underline text-gray-900 hover:text-blue-900 ml-2", data: { "turbo-method": :delete }} %>
+      <% if Current.user %>
+        <%= link_to "Sign out", session_path, {class: "text-lg no-underline text-gray-900 hover:text-blue-900 ml-2", data: { "turbo-method": :delete }} %>
       <% end %>
     </div>
   </nav>

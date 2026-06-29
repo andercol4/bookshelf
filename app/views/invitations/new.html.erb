@@ -1,0 +1,24 @@
+<div class="grid gap-2 mb-6 md:grid-cols-5">
+  <h2 class="p-6 text-4xl">Invite a user</h2>
+
+  <%= form_with model: @invitation, url: invitations_path, html: { class: "m-6 col-span-4" } do |f| %>
+    <% if @invitation.errors.any? %>
+      <div class="m-2 text-red-600 text-sm">
+        <% @invitation.errors.full_messages.each do |message| %>
+          <p><%= message %></p>
+        <% end %>
+      </div>
+    <% end %>
+
+    <div class="m-2">
+      <%= f.label :email_address, "Email", class: "block mb-2 text-sm font-medium text-gray-900" %>
+      <%= f.email_field :email_address, autofocus: true,
+            class: "bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5" %>
+    </div>
+
+    <div class="actions m-2">
+      <%= f.submit "Send invitation",
+            class: "bg-stone-50 border border-indigo-700 rounded-md px-2 text-indigo-700 hover:border-stone-50 hover:bg-indigo-600 hover:text-stone-50" %>
+    </div>
+  <% end %>
+</div>

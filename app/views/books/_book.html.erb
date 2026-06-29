@@ -1,19 +1,31 @@
-<div class="mt-8 card">
-  <div class="">
-    <h2 class="text-black text-lg font-medium mb-2"><%= book.title %></h2>
-    <h3 class="text-black text-md font-medium mb-2"><%= book.authors.map(&:name).join(", ") %></h3>
-    <div class="flex mb-4">
-      <div class="">
-        <%= image_tag(book.cover_image, alt: "Cover Image", class: "rounded w-1/3") if book.cover_image.attached? %>
-      </div>
-      <div class="">
-        <span class="text-xs font-medium text-gray-500 ">Download Epub</span>
+<%# Phone: compact horizontal list row %>
+<div class="flex md:hidden items-center gap-3 p-3 bg-white rounded-lg shadow-sm border border-stone-200">
+  <% if book.cover_image.attached? %>
+    <%= image_tag(book.cover_image, alt: "Cover Image", class: "w-10 h-14 object-cover rounded shrink-0") %>
+  <% else %>
+    <div class="w-10 h-14 bg-stone-200 rounded shrink-0"></div>
+  <% end %>
+  <div class="min-w-0">
+    <h2 class="text-sm font-semibold text-gray-900 truncate"><%= book.title %></h2>
+    <p class="text-xs text-gray-500 truncate"><%= book.authors.map(&:name).join(", ") %></p>
+  </div>
+</div>
+
+<%# md+: full card with cover, description, and download link %>
+<div class="hidden md:block mt-4 card bg-white shadow-md hover:shadow-lg transition-shadow">
+  <div class="card-body p-4">
+    <h2 class="card-title text-base text-gray-900 mb-1"><%= book.title %></h2>
+    <h3 class="text-sm font-medium text-gray-600 mb-3"><%= book.authors.map(&:name).join(", ") %></h3>
+    <div class="flex gap-4 mb-3">
+      <% if book.cover_image.attached? %>
+        <%= image_tag(book.cover_image, alt: "Cover Image", class: "rounded w-1/3 object-cover") %>
+      <% end %>
+      <div>
+        <span class="text-xs font-medium text-gray-500">Download Epub</span>
       </div>
     </div>
-    <div class="flex flex-col items-center">
-      <p class="leading-relaxed">
-        <%= book.description.blank? ? "No description available" : book.description %>
-      </p>
-    </div>
+    <p class="text-sm text-gray-700 leading-relaxed line-clamp-4">
+      <%= book.description.blank? ? "No description available" : book.description %>
+    </p>
   </div>
 </div>

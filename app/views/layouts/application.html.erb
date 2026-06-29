@@ -29,9 +29,9 @@
     </div>
   </nav>
 
-  <div class="flex ">
-    <!-- Left Sidebar -->
-    <div class=" border border-t-2 border-slate-500 w-72 shrink-0 bg-slate-200  border-r border-stone-200 min-h-screen py-4 px-0 m-0">
+  <div class="flex">
+    <!-- Left Sidebar — hidden on phones, visible on md+ -->
+    <div class="hidden md:block border border-t-2 border-slate-500 w-72 shrink-0 bg-slate-200 border-r border-stone-200 min-h-screen py-4 px-0 m-0">
       <div class="divide-y divide-gray-200 bg-white shadow rounded mx-0">
         <%= link_to books_path do %>
           <div class="px-4 py-3 grid gap-4 border-b-2 border-slate-200">

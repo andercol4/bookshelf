@@ -19,7 +19,18 @@ FROM base as build
 
 # Install packages needed to build gems
 RUN apt-get update -qq && \
-    apt-get install --no-install-recommends -y build-essential git libpq-dev libvips pkg-config
+    apt-get install --no-install-recommends -y build-essential cmake curl git libpq-dev libutfcpp-dev libvips pkg-config zlib1g-dev
+
+# taglib-ruby 2.x needs TagLib 2, but Debian bookworm only ships TagLib 1.13, so build it from source
+ARG TAGLIB_VERSION=2.0.2
+RUN curl -fsSL https://taglib.org/releases/taglib-${TAGLIB_VERSION}.tar.gz | tar xz -C /tmp && \
+    cmake -S /tmp/taglib-${TAGLIB_VERSION} -B /tmp/taglib-build \
+      -DCMAKE_INSTALL_PREFIX=/usr/local -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON \
+      -DBUILD_TESTING=OFF -DBUILD_EXAMPLES=OFF -DBUILD_BINDINGS=OFF && \
+    cmake --build /tmp/taglib-build -j"$(nproc)" && \
+    cmake --install /tmp/taglib-build && \
+    ldconfig && \
+    rm -rf /tmp/taglib-*
 
 # Install application gems
 COPY Gemfile Gemfile.lock ./
@@ -47,6 +58,8 @@ RUN apt-get update -qq && \
 
 # Copy built artifacts: gems, application
 COPY --from=build /usr/local/bundle /usr/local/bundle
+COPY --from=build /usr/local/lib/libtag* /usr/local/lib/
+RUN ldconfig
 COPY --from=build /rails /rails
 
 # Run and own only the runtime files as a non-root user for security

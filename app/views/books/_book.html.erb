@@ -20,9 +20,11 @@
       <% if book.cover_image.attached? %>
         <%= image_tag(book.cover_image, alt: "Cover Image", class: "rounded w-1/3 object-cover") %>
       <% end %>
-      <div>
-        <span class="text-xs font-medium text-gray-500">Download Epub</span>
-      </div>
+      <% if (epub = book.epub_copy) %>
+        <div>
+          <%= link_to "Download Epub", rails_blob_path(epub.file, disposition: "attachment"), class: "text-xs font-medium text-indigo-700 hover:text-indigo-500 hover:underline", data: { turbo: false } %>
+        </div>
+      <% end %>
     </div>
     <p class="text-sm text-gray-700 leading-relaxed line-clamp-4">
       <%= book.description.blank? ? "No description available" : book.description %>

@@ -5,6 +5,10 @@ ruby "3.3.3"
 # Bundle edge Rails instead: gem "rails", github: "rails/rails", branch: "main"
 gem "rails", "~> 8.1.1"
 
+# Ruby 3.3.3's bundled openssl 3.2.0 fails every certificate verification
+# against OpenSSL 3.6 ("unable to get certificate CRL"); fixed in 3.3.1+.
+gem "openssl", "~> 3.3", ">= 3.3.1"
+
 # The original asset pipeline for Rails [https://github.com/rails/sprockets-rails]
 gem "sprockets-rails"
 

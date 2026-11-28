@@ -10,6 +10,7 @@ class EpubImportService
   def call
     epub = EPUB::Parser.parse(file.path)
     book = Book.find_or_initialize_by(title: epub.metadata.title)
+    book.isbn ||= isbn_from(epub)
 
     authors = epub.metadata.creators.map(&:content)
     authors.each do |author|
@@ -19,17 +20,19 @@ class EpubImportService
     end
 
     cover_image = epub.cover_image
-    basename = File.basename(cover_image.href.to_s)
-    path = "tmp/#{basename}"
-    cover_file = File.open path, 'wb'
-    cover_file.write cover_image.read
-    book.cover_image.attach(io: File.open(path), filename: basename)
+    if cover_image
+      book.cover_image.attach(
+        io: StringIO.new(cover_image.read),
+        filename: File.basename(cover_image.href.to_s),
+        content_type: cover_image.media_type
+      )
+    end
 
     book_copy = book.book_copies.build
     book_copy.file.attach(io: File.open(file.path), filename: file.original_filename)
     book.save
     book_copy.save
-    File.delete(path) if File.exist?(path)
+    FetchBookMetadataJob.perform_later(book) if book.persisted?
 
     book
   end
@@ -37,4 +40,11 @@ class EpubImportService
   private
 
   attr_reader :file
+
+  # Prefer identifiers the EPUB marks as ISBNs; otherwise accept any
+  # identifier that is a checksum-valid ISBN.
+  def isbn_from(epub)
+    flagged, others = epub.metadata.identifiers.partition(&:isbn?)
+    (flagged + others).lazy.filter_map { |id| BookMetadata::Isbn.normalize(id.content) }.first
+  end
 end

@@ -5,6 +5,10 @@ ruby "3.3.3"
 # Bundle edge Rails instead: gem "rails", github: "rails/rails", branch: "main"
 gem "rails", "~> 8.1.1"
 
+# Ruby 3.3.3's bundled openssl 3.2.0 fails every certificate verification
+# against OpenSSL 3.6 ("unable to get certificate CRL"); fixed in 3.3.1+.
+gem "openssl", "~> 3.3", ">= 3.3.1"
+
 # The original asset pipeline for Rails [https://github.com/rails/sprockets-rails]
 gem "sprockets-rails"
 
@@ -22,6 +26,9 @@ gem "turbo-rails"
 
 # Hotwire's modest JavaScript framework [https://stimulus.hotwired.dev]
 gem "stimulus-rails"
+
+# Database-backed Active Job queue [https://github.com/rails/solid_queue]
+gem "solid_queue", "~> 1.7"
 
 # Build JSON APIs with ease [https://github.com/rails/jbuilder]
 gem "jbuilder"
@@ -82,4 +89,5 @@ group :test do
   gem "capybara"
   gem "selenium-webdriver"
   gem 'minitest', '5.27.0'
+  gem 'webmock'
 end

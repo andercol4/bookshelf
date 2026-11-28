@@ -9,7 +9,7 @@ class BooksController < ApplicationController
   }.freeze
 
   def index
-    @books = Book.all
+    @books = Book.includes(:authors, :cover_image_attachment, book_copies: { file_attachment: :blob })
   end
 
   def show

@@ -21,6 +21,10 @@ sqlite: &sqlite
 default: &default
   adapter: postgresql
   encoding: unicode
+  # libpq's GSSAPI probe loads macOS Kerberos frameworks, which segfault in
+  # forked processes (Solid Queue workers, parallel tests). No server here uses
+  # GSS encryption, so skip the probe.
+  gssencmode: disable
   host: localhost
   password: postgresql
   username: postgres

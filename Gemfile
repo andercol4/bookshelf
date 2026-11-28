@@ -23,6 +23,9 @@ gem "turbo-rails"
 # Hotwire's modest JavaScript framework [https://stimulus.hotwired.dev]
 gem "stimulus-rails"
 
+# Database-backed Active Job queue [https://github.com/rails/solid_queue]
+gem "solid_queue", "~> 1.7"
+
 # Build JSON APIs with ease [https://github.com/rails/jbuilder]
 gem "jbuilder"
 
@@ -82,4 +85,5 @@ group :test do
   gem "capybara"
   gem "selenium-webdriver"
   gem 'minitest', '5.27.0'
+  gem 'webmock'
 end

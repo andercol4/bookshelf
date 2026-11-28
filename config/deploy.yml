@@ -46,6 +46,8 @@ env:
     RAILS_LOG_LEVEL: info
     DB_HOST: bookshelf-db
     APP_HOST: <your-domain>
+    # Run Solid Queue's job supervisor inside Puma (single-server setup).
+    SOLID_QUEUE_IN_PUMA: true
 
   secret:
     - RAILS_MASTER_KEY

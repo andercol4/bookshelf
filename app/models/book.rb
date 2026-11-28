@@ -10,6 +10,7 @@
 #  created_at     :datetime         not null
 #  updated_at     :datetime         not null
 #  publication_id :bigint
+#  isbn           :string
 #
 class Book < ApplicationRecord
 

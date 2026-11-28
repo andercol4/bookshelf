@@ -46,6 +46,7 @@ class M4bImportService
     book_copy.file.attach(file)
     book.save
     book_copy.save
+    FetchBookMetadataJob.perform_later(book) if book.persisted?
 
     book
   end

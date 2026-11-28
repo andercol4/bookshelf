@@ -2,6 +2,7 @@ require "test_helper"
 
 class EpubImportServiceTest < ActiveSupport::TestCase
   include ActionDispatch::TestProcess::FixtureFile
+  include ActiveJob::TestHelper
 
   test "fills title, author and cover image from metadata" do
     file = fixture_file_upload("sample.epub", "application/epub+zip")
@@ -32,5 +33,25 @@ class EpubImportServiceTest < ActiveSupport::TestCase
 
     assert_equal existing.id, book.id
     assert_equal 2, book.book_copies.count
+  end
+
+  test "stores the ISBN from the EPUB's identifiers" do
+    book = EpubImportService.call(fixture_file_upload("sample_isbn.epub", "application/epub+zip"))
+
+    assert_equal "9780261102354", book.reload.isbn
+  end
+
+  test "leaves the ISBN blank when the EPUB has none" do
+    book = EpubImportService.call(fixture_file_upload("sample.epub", "application/epub+zip"))
+
+    assert_nil book.reload.isbn
+  end
+
+  test "queues a metadata lookup for the imported book" do
+    file = fixture_file_upload("sample.epub", "application/epub+zip")
+
+    book = EpubImportService.call(file)
+
+    assert_enqueued_with(job: FetchBookMetadataJob, args: [book])
   end
 end

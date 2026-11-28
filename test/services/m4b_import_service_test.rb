@@ -2,6 +2,7 @@ require "test_helper"
 
 class M4bImportServiceTest < ActiveSupport::TestCase
   include ActionDispatch::TestProcess::FixtureFile
+  include ActiveJob::TestHelper
 
   test "fills title, author and cover image from metadata" do
     file = fixture_file_upload("sample.m4b", "audio/x-m4b")
@@ -42,5 +43,13 @@ class M4bImportServiceTest < ActiveSupport::TestCase
 
     assert_equal existing.id, book.id
     assert_equal 2, book.book_copies.count
+  end
+
+  test "queues a metadata lookup for the imported book" do
+    file = fixture_file_upload("sample.m4b", "audio/x-m4b")
+
+    assert_enqueued_with(job: FetchBookMetadataJob) do
+      M4bImportService.call(file)
+    end
   end
 end

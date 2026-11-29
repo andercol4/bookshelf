@@ -3,9 +3,9 @@
 one:
   book: one
   series: one
-  position: "1"
+  position: 1
 
 two:
   book: two
   series: one
-  position: "2"
+  position: 1.5

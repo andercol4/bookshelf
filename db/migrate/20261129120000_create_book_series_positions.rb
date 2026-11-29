@@ -3,7 +3,7 @@ class CreateBookSeriesPositions < ActiveRecord::Migration[8.1]
     create_table :book_series_positions do |t|
       t.references :book, null: false, foreign_key: true, index: false # covered by the unique index below
       t.references :series, null: false, foreign_key: true
-      t.string :position
+      t.float :position
       t.timestamps
     end
     add_index :book_series_positions, [:book_id, :series_id], unique: true

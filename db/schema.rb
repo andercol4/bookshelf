@@ -78,7 +78,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_120000) do
   create_table "book_series_positions", force: :cascade do |t|
     t.bigint "book_id", null: false
     t.datetime "created_at", null: false
-    t.string "position"
+    t.float "position"
     t.bigint "series_id", null: false
     t.datetime "updated_at", null: false
     t.index ["book_id", "series_id"], name: "index_book_series_positions_on_book_id_and_series_id", unique: true

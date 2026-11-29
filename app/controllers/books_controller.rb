@@ -5,11 +5,13 @@ class BooksController < ApplicationController
     "epub" => EpubImportService,
     "m4a" => M4bImportService,
     "mp4" => M4bImportService,
-    "m4b" => M4bImportService
+    "m4b" => M4bImportService,
   }.freeze
 
   def index
-    @books = Book.includes(:authors, :cover_image_attachment, book_copies: { file_attachment: :blob })
+    @books = Book.includes(
+      :authors, :cover_image_attachment, book_copies: { file_attachment: :blob }
+    )
   end
 
   def show

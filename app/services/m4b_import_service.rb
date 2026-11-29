@@ -3,7 +3,7 @@ class M4bImportService
     TagLib::MP4::CoverArt::JPEG => ["jpg", "image/jpeg"],
     TagLib::MP4::CoverArt::PNG => ["png", "image/png"],
     TagLib::MP4::CoverArt::BMP => ["bmp", "image/bmp"],
-    TagLib::MP4::CoverArt::GIF => ["gif", "image/gif"]
+    TagLib::MP4::CoverArt::GIF => ["gif", "image/gif"],
   }.freeze
 
   def self.call(file)

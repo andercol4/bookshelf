@@ -7,7 +7,9 @@ class BookSeriesPositionsController < ApplicationController
   end
 
   def create
-    @book_series_position = @book.book_series_positions.build(params.require(:book_series_position).permit(:series_name, :position))
+    @book_series_position = @book.book_series_positions.build(
+      params.require(:book_series_position).permit(:series_name, :position)
+    )
     save_or_render :new
   end
 

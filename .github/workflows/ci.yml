@@ -8,7 +8,7 @@ on:
 permissions:
   contents: read
 
-# Pinned: setup-ruby has no Ruby 3.3.3 build for ubuntu-latest (26.04)
+# Pinned: setup-ruby had no Ruby 3.3 builds for ubuntu-latest (26.04); check before unpinning
 jobs:
   test:
     runs-on: ubuntu-24.04

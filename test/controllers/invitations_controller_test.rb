@@ -69,7 +69,7 @@ class InvitationsControllerTest < ActionDispatch::IntegrationTest
     assert_difference "User.count", 1 do
       patch invitation_path(invitation.token), params: {
         password: "securepass123",
-        password_confirmation: "securepass123"
+        password_confirmation: "securepass123",
       }
     end
     assert_redirected_to root_path
@@ -81,7 +81,7 @@ class InvitationsControllerTest < ActionDispatch::IntegrationTest
     assert_no_difference "User.count" do
       patch invitation_path(invitation.token), params: {
         password: "securepass123",
-        password_confirmation: "different"
+        password_confirmation: "different",
       }
     end
     assert_response :unprocessable_entity

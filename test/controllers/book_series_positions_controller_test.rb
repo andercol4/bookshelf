@@ -16,8 +16,9 @@ class BookSeriesPositionsControllerTest < ActionDispatch::IntegrationTest
 
   test "create adds the book to an existing series and closes the modal" do
     assert_difference -> { BookSeriesPosition.count } => 1, -> { Series.count } => 0 do
-      post book_book_series_positions_path(books(:one)), as: :turbo_stream,
-        params: { book_series_position: { series_name: " Earthsea ", position: "3" } }
+      post book_book_series_positions_path(books(:one)),
+           as: :turbo_stream,
+           params: { book_series_position: { series_name: " Earthsea ", position: "3" } }
     end
 
     assert_equal 3.0, books(:one).book_series_positions.find_by!(series: @series).position
@@ -27,8 +28,9 @@ class BookSeriesPositionsControllerTest < ActionDispatch::IntegrationTest
 
   test "create makes a new series when the name is new" do
     assert_difference -> { Series.count } => 1 do
-      post book_book_series_positions_path(books(:one)), as: :turbo_stream,
-        params: { book_series_position: { series_name: "Discworld", position: "1" } }
+      post book_book_series_positions_path(books(:one)),
+           as: :turbo_stream,
+           params: { book_series_position: { series_name: "Discworld", position: "1" } }
     end
 
     assert_includes books(:one).series.pluck(:name), "Discworld"
@@ -53,8 +55,9 @@ class BookSeriesPositionsControllerTest < ActionDispatch::IntegrationTest
   test "update changes only the position" do
     position = book_series_positions(:one)
 
-    patch book_book_series_position_path(books(:one), position), as: :turbo_stream,
-      params: { book_series_position: { position: "0.5", series_name: "Ignored" } }
+    patch book_book_series_position_path(books(:one), position),
+          as: :turbo_stream,
+          params: { book_series_position: { position: "0.5", series_name: "Ignored" } }
 
     assert_response :success
     assert_equal 0.5, position.reload.position
@@ -63,7 +66,8 @@ class BookSeriesPositionsControllerTest < ActionDispatch::IntegrationTest
 
   test "destroy removes the book from the series but keeps the series" do
     assert_difference -> { BookSeriesPosition.count } => -1, -> { Series.count } => 0 do
-      delete book_book_series_position_path(books(:one), book_series_positions(:one)), as: :turbo_stream
+      delete book_book_series_position_path(books(:one), book_series_positions(:one)),
+             as: :turbo_stream
     end
 
     assert_empty books(:one).series

@@ -7,7 +7,7 @@ class EpubImportServiceTest < ActiveSupport::TestCase
   test "fills title, author and cover image from metadata" do
     file = fixture_file_upload("sample.epub", "application/epub+zip")
 
-    book = assert_difference -> { Book.count } => 1, -> { Author.count } => 1, -> { BookCopy.count } => 1 do
+    book = assert_difference ["Book.count", "Author.count", "BookCopy.count"], 1 do
       EpubImportService.call(file)
     end
 
@@ -21,7 +21,8 @@ class EpubImportServiceTest < ActiveSupport::TestCase
   end
 
   test "reuses an existing book with a matching title instead of creating a new one" do
-    existing = Book.create!(title: "Fellowship of the Ring", authors: [Author.create!(first_name: "J.R.R.", last_name: "Tolkien")])
+    existing = Book.create!(title: "Fellowship of the Ring",
+                            authors: [Author.create!(first_name: "J.R.R.", last_name: "Tolkien")])
     existing.book_copies.create!(book_format: :physical)
     file = fixture_file_upload("sample.epub", "application/epub+zip")
 

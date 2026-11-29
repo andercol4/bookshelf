@@ -61,6 +61,15 @@ class BookSeriesPositionsControllerTest < ActionDispatch::IntegrationTest
     assert_equal series(:one), position.series
   end
 
+  test "destroy removes the book from the series but keeps the series" do
+    assert_difference -> { BookSeriesPosition.count } => -1, -> { Series.count } => 0 do
+      delete book_book_series_position_path(books(:one), book_series_positions(:one)), as: :turbo_stream
+    end
+
+    assert_empty books(:one).series
+    assert_select "turbo-stream[action=replace][target=book_series_positions]"
+  end
+
   test "edit only finds positions belonging to the book" do
     get edit_book_book_series_position_path(books(:one), book_series_positions(:two))
 

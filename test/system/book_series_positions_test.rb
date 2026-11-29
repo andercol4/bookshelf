@@ -33,6 +33,12 @@ class BookSeriesPositionsTest < ApplicationSystemTestCase
 
     assert_no_selector "dialog"
     assert_text "Earthsea #1"
+
+    within("#book_series_positions li", text: "Earthsea") do
+      assert_selector "button[aria-label='Remove from Earthsea']"
+      accept_confirm { click_on "Remove" }
+    end
+    within("#book_series_positions") { assert_no_text "Earthsea" }
   end
 
   test "cancel closes the modal and it can be reopened" do

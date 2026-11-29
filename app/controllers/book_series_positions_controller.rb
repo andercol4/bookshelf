@@ -1,6 +1,6 @@
 class BookSeriesPositionsController < ApplicationController
   before_action :find_book
-  before_action :find_book_series_position, only: [:edit, :update]
+  before_action :find_book_series_position, only: [:edit, :update, :destroy]
 
   def new
     @book_series_position = @book.book_series_positions.build
@@ -19,16 +19,25 @@ class BookSeriesPositionsController < ApplicationController
     save_or_render :edit
   end
 
+  def destroy
+    @book_series_position.destroy!
+    render_series_list
+  end
+
   private
 
   def save_or_render(form_action)
     if @book_series_position.save
-      respond_to do |format|
-        format.turbo_stream { render :create }
-        format.html { redirect_to book_path(@book) }
-      end
+      render_series_list
     else
       render form_action, status: :unprocessable_content
+    end
+  end
+
+  def render_series_list
+    respond_to do |format|
+      format.turbo_stream { render :create }
+      format.html { redirect_to book_path(@book) }
     end
   end
 

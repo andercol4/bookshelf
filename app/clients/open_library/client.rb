@@ -18,7 +18,7 @@ module OpenLibrary
     MAX_REDIRECTS = 3
     SEARCH_FIELDS = %w(
       key title subtitle author_name first_publish_year
-      number_of_pages_median subject cover_i
+      number_of_pages_median subject cover_i edition_count
     ).join(",").freeze
     NETWORK_ERRORS = [
       Timeout::Error, SocketError, SystemCallError, EOFError, IOError,
@@ -56,7 +56,7 @@ module OpenLibrary
     end
 
     # GET /search.json -- returns the raw response ({"numFound" =>, "docs" => [...]}).
-    def search(title:, author: nil, limit: 5)
+    def search(title:, author: nil, limit: 10)
       get("/search.json", title:, author:, limit:, fields: SEARCH_FIELDS) || { "docs" => [] }
     end
 

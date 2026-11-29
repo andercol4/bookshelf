@@ -32,7 +32,7 @@ class OpenLibrary::ClientTest < ActiveSupport::TestCase
   test "sends title, author and the field list to search" do
     stub = stub_request(:get, "https://openlibrary.org/search.json").
       with(query: {
-        title: "The Hobbit", author: "Tolkien", limit: "5",
+        title: "The Hobbit", author: "Tolkien", limit: "10",
         fields: OpenLibrary::Client::SEARCH_FIELDS,
       }).
       to_return(body: { numFound: 0, docs: [] }.to_json, headers: JSON_HEADERS)
@@ -44,7 +44,7 @@ class OpenLibrary::ClientTest < ActiveSupport::TestCase
   test "omits a blank author from the search" do
     stub = stub_request(:get, "https://openlibrary.org/search.json").
       with(query: {
-        title: "The Hobbit", limit: "5",
+        title: "The Hobbit", limit: "10",
         fields: OpenLibrary::Client::SEARCH_FIELDS,
       }).
       to_return(body: { docs: [] }.to_json, headers: JSON_HEADERS)

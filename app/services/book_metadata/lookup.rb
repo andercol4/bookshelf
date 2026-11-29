@@ -7,11 +7,12 @@ module BookMetadata
   #   BookMetadata::Lookup.call(title: "The Hobbit", author: "J.R.R. Tolkien")
   #
   # An exact ISBN lookup is tried against every provider before falling back
-  # to the fuzzier title/author search.
+  # to the fuzzier title/author search, which is described by a
+  # BookMetadata::TitleQuery (cleaned title, search variants, match scoring).
   #
   # A provider is any object responding to:
-  #   find_by_isbn(isbn)            -> Result or nil
-  #   search(title:, author: nil)   -> Result or nil
+  #   find_by_isbn(isbn)   -> Result or nil
+  #   search(title_query)  -> Result or nil
   # and raising BookMetadata::Unavailable when it can't answer right now.
   #
   # Raises BookMetadata::Unavailable when no result was found and at least one
@@ -33,10 +34,10 @@ module BookMetadata
       @failures = []
       isbn = Isbn.normalize(isbn)
 
+      query = TitleQuery.new(title:, author:)
+
       result = (isbn && first_result { |provider| provider.find_by_isbn(isbn) }) ||
-               (title.present? && first_result do |provider|
-                  provider.search(title:, author: author.presence)
-                end)
+               (query.searchable? && first_result { |provider| provider.search(query) })
       return result if result
 
       raise failures.last if failures.any?

@@ -22,15 +22,17 @@ module OpenLibrary
       raise BookMetadata::Unavailable, "Open Library: #{e.message}"
     end
 
-    def search(title:, author: nil)
-      docs = client.search(title:, author:).fetch("docs", [])
-      doc = docs.find do |d|
-        BookMetadata::Matcher.match?(d["title"], d["author_name"], title:, author:)
-      end
-      return nil unless doc
+    # Tries each of the query's title variants until one turns up a match.
+    def search(query)
+      query.search_titles.each do |title|
+        docs = client.search(title:, author: query.author).fetch("docs", [])
+        doc = query.best_match(docs) { |d| candidate(d) }
+        next unless doc
 
-      work = client.work(doc["key"]) || {}
-      from_search_doc(doc, work)
+        work = client.work(doc["key"]) || {}
+        return from_search_doc(doc, work)
+      end
+      nil
     rescue Client::Error => e
       raise BookMetadata::Unavailable, "Open Library: #{e.message}"
     end
@@ -38,6 +40,13 @@ module OpenLibrary
     private
 
     attr_reader :client
+
+    def candidate(doc)
+      BookMetadata::TitleQuery::Candidate.new(
+        title: doc["title"], subtitle: doc["subtitle"], authors: Array(doc["author_name"]),
+        popularity: doc["edition_count"]
+      )
+    end
 
     def from_edition(edition, work)
       BookMetadata::Result.new(

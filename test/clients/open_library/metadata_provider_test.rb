@@ -58,7 +58,11 @@ class OpenLibrary::MetadataProviderTest < ActiveSupport::TestCase
     assert_nil @provider.find_by_isbn("9780000000002")
   end
 
-  test "picks the first search result that actually matches and fetches its work" do
+  def query(title, author: nil)
+    BookMetadata::TitleQuery.new(title:, author:)
+  end
+
+  test "picks the matching search result and fetches its work" do
     stub_json("/search.json", {
       docs: [
         { key: "/works/OL1W", title: "The Hobbit Companion", author_name: ["David Day"] },
@@ -73,7 +77,7 @@ class OpenLibrary::MetadataProviderTest < ActiveSupport::TestCase
     stub_json("/works/OL27482W.json",
 { description: "In a hole in the ground there lived a hobbit." })
 
-    result = @provider.search(title: "The Hobbit", author: "J.R.R. Tolkien")
+    result = @provider.search(query("The Hobbit", author: "J.R.R. Tolkien"))
 
     assert_equal "/works/OL27482W", result.source_id
     assert_equal "In a hole in the ground there lived a hobbit.", result.description
@@ -89,7 +93,42 @@ class OpenLibrary::MetadataProviderTest < ActiveSupport::TestCase
     other = { key: "/works/OL1W", title: "Something Else", author_name: ["A. Person"] }
     stub_json("/search.json", { docs: [other] }, query: { "title" => "The Hobbit" })
 
-    assert_nil @provider.search(title: "The Hobbit")
+    assert_nil @provider.search(query("The Hobbit"))
+  end
+
+  test "prefers an exact title over an earlier, looser match" do
+    stub_json("/search.json", {
+      docs: [
+        { key: "/works/OL1W", title: "Mistborn", author_name: ["Brandon Sanderson"] },
+        {
+          key: "/works/OL2W", title: "Mistborn", subtitle: "The Final Empire",
+          author_name: ["Brandon Sanderson"],
+        },
+      ],
+    }, query: { "title" => "Mistborn: The Final Empire" })
+    stub_json("/works/OL2W.json", {})
+
+    result = @provider.search(query("Mistborn: The Final Empire", author: "Brandon Sanderson"))
+    assert_equal "/works/OL2W", result.source_id
+  end
+
+  test "falls back to the main title when the full title finds nothing" do
+    stub_json("/search.json", { docs: [] }, query: { "title" => "Mistborn: The Final Empire" })
+    stub_json("/search.json", {
+      docs: [{ key: "/works/OL1W", title: "Mistborn", author_name: ["Brandon Sanderson"] }],
+    }, query: { "title" => "Mistborn" })
+    stub_json("/works/OL1W.json", {})
+
+    result = @provider.search(query("Mistborn: The Final Empire", author: "Brandon Sanderson"))
+    assert_equal "/works/OL1W", result.source_id
+  end
+
+  test "searches with the cleaned title" do
+    search = stub_json("/search.json", { docs: [] },
+query: { "title" => "Project Hail Mary", "author" => "Andy Weir" })
+
+    assert_nil @provider.search(query("Project Hail Mary: A Novel", author: "Andy Weir"))
+    assert_requested search
   end
 
   test "reports API failures as BookMetadata::Unavailable" do
@@ -97,6 +136,6 @@ class OpenLibrary::MetadataProviderTest < ActiveSupport::TestCase
     stub_request(:get, %r{#{BASE}/search\.json}).to_return(status: 429)
 
     assert_raises(BookMetadata::Unavailable) { @provider.find_by_isbn("9780261102354") }
-    assert_raises(BookMetadata::Unavailable) { @provider.search(title: "The Hobbit") }
+    assert_raises(BookMetadata::Unavailable) { @provider.search(query("The Hobbit")) }
   end
 end

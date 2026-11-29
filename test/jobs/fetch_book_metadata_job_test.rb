@@ -20,7 +20,7 @@ class FetchBookMetadataJobTest < ActiveJob::TestCase
 
   test "retries later when the providers are unavailable" do
     down = Object.new
-    def down.search(**) = raise(BookMetadata::Unavailable, "down")
+    def down.search(_query) = raise(BookMetadata::Unavailable, "down")
 
     BookMetadata::Lookup.stub(:default_providers, [down]) do
       assert_enqueued_with(job: FetchBookMetadataJob) do
@@ -33,7 +33,7 @@ class FetchBookMetadataJobTest < ActiveJob::TestCase
 
   def stub_provider(result)
     provider = Object.new
-    provider.define_singleton_method(:search) { |**| result }
+    provider.define_singleton_method(:search) { |_query| result }
     provider
   end
 end

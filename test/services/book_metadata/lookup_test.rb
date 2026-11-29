@@ -19,11 +19,11 @@ class BookMetadata::LookupTest < ActiveSupport::TestCase
       @by_isbn[isbn]
     end
 
-    def search(title:, author: nil)
-      @calls << [:search, title, author]
+    def search(query)
+      @calls << [:search, query.title, query.author]
       raise BookMetadata::Unavailable, "down" if @unavailable
 
-      @by_title[title]
+      @by_title[query.title]
     end
   end
 
@@ -57,10 +57,12 @@ class BookMetadata::LookupTest < ActiveSupport::TestCase
     provider = FakeProvider.new(by_title: { "The Hobbit" => result("The Hobbit") })
 
     lookup = BookMetadata::Lookup.new(providers: [provider])
-    found = lookup.call(isbn: "not-an-isbn", title: "The Hobbit", author: "Tolkien")
+    found = lookup.call(isbn: "not-an-isbn", title: "The Hobbit (Unabridged)",
+                        author: "Tolkien, J.R.R.")
 
     assert_equal "The Hobbit", found.title
-    assert_equal [[:search, "The Hobbit", "Tolkien"]], provider.calls
+    assert_equal [[:search, "The Hobbit", "J.R.R. Tolkien"]], provider.calls,
+"query is cleaned before searching"
   end
 
   test "returns nil when nothing matches" do

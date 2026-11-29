@@ -8,9 +8,10 @@ on:
 permissions:
   contents: read
 
+# Pinned: setup-ruby has no Ruby 3.3.3 build for ubuntu-latest (26.04)
 jobs:
   test:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     services:
       postgres:
         image: postgres:18
@@ -27,21 +28,21 @@ jobs:
       - run: bin/rails db:test:prepare test
 
   brakeman:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v5
       - uses: ./.github/actions/setup
       - run: bin/brakeman --no-pager
 
   rubocop:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v5
       - uses: ./.github/actions/setup
       - run: bin/rubocop -f github
 
   importmap-audit:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v5
       - uses: ./.github/actions/setup

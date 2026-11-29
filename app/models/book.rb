@@ -6,7 +6,6 @@
 #  title          :string
 #  description    :text
 #  link           :text
-#  series_id      :bigint
 #  created_at     :datetime         not null
 #  updated_at     :datetime         not null
 #  publication_id :bigint
@@ -19,7 +18,9 @@ class Book < ApplicationRecord
 
   has_many :book_copies, dependent: :destroy
 
-  belongs_to :series, optional: true
+  has_many :book_series_positions, dependent: :destroy
+  has_many :series, through: :book_series_positions
+
   belongs_to :publication, optional: true
 
   has_one_attached :cover_image do |attachable|

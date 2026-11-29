@@ -9,10 +9,9 @@
 #  updated_at  :datetime         not null
 #
 class BookCopy < ApplicationRecord
-
   belongs_to :book
 
-  enum :book_format, [:ereader, :audiobook, :physical]
+  enum :book_format, { :ereader => 0, :audiobook => 1, :physical => 2 }
 
   has_one_attached :file
 
@@ -23,6 +22,6 @@ class BookCopy < ApplicationRecord
   end
 
   def digital_copy?
-    [:ereader, :audiobook,].include?(book_format)
+    [:ereader, :audiobook].include?(book_format)
   end
 end

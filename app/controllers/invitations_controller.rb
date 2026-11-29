@@ -18,13 +18,13 @@ class InvitationsController < ApplicationController
 
   def show
     @invitation = find_pending_invitation
-    redirect_to root_path, alert: "Invalid or expired invitation." and return unless @invitation
+    return redirect_to root_path, alert: "Invalid or expired invitation." unless @invitation
     @user = User.new(email_address: @invitation.email_address)
   end
 
   def update
     @invitation = find_pending_invitation
-    redirect_to root_path, alert: "Invalid or expired invitation." and return unless @invitation
+    return redirect_to root_path, alert: "Invalid or expired invitation." unless @invitation
 
     @user = User.new(
       email_address: @invitation.email_address,

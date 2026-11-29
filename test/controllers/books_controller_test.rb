@@ -8,7 +8,7 @@ class BooksControllerTest < ActionDispatch::IntegrationTest
   test "import with an epub file fills title, author and cover image from metadata" do
     file = fixture_file_upload("sample.epub", "application/epub+zip")
 
-    assert_difference -> { Book.count } => 1, -> { Author.count } => 1, -> { BookCopy.count } => 1 do
+    assert_difference ["Book.count", "Author.count", "BookCopy.count"], 1 do
       post import_books_path, params: { file: file }
     end
 
@@ -25,7 +25,7 @@ class BooksControllerTest < ActionDispatch::IntegrationTest
   test "import with an m4b file fills title, author and cover image from metadata" do
     file = fixture_file_upload("sample.m4b", "audio/x-m4b")
 
-    assert_difference -> { Book.count } => 1, -> { Author.count } => 1, -> { BookCopy.count } => 1 do
+    assert_difference ["Book.count", "Author.count", "BookCopy.count"], 1 do
       post import_books_path, params: { file: file }
     end
 

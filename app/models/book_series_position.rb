@@ -13,7 +13,8 @@ class BookSeriesPosition < ApplicationRecord
   belongs_to :book
   belongs_to :series
 
-  default_scope { order(:position) }
+  # Series listings always read in reading order; every query here wants it.
+  default_scope { order(:position) } # rubocop:disable Airbnb/DefaultScope
 
   validates :series_id, uniqueness: { scope: :book_id, message: "already includes this book" }
   validates :position, numericality: true, allow_nil: true

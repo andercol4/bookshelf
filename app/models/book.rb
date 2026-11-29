@@ -12,7 +12,6 @@
 #  isbn           :string
 #
 class Book < ApplicationRecord
-
   has_many :book_authors, dependent: :destroy
   has_many :authors, through: :book_authors
 
@@ -28,9 +27,11 @@ class Book < ApplicationRecord
   end
 
   accepts_nested_attributes_for :book_copies, reject_if: :all_blank, allow_destroy: true
-  validates :authors, :length => { :minimum => 1 , message: "is too short (minimum is 1)"}
+  validates :authors, :length => { :minimum => 1, message: "is too short (minimum is 1)" }
 
   def epub_copy
-    book_copies.find { |copy| copy.file.attached? && copy.file.filename.extension_without_delimiter.casecmp?("epub") }
+    book_copies.find do |copy|
+      copy.file.attached? && copy.file.filename.extension_without_delimiter.casecmp?("epub")
+    end
   end
 end

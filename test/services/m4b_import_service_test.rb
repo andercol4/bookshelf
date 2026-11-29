@@ -7,7 +7,7 @@ class M4bImportServiceTest < ActiveSupport::TestCase
   test "fills title, author and cover image from metadata" do
     file = fixture_file_upload("sample.m4b", "audio/x-m4b")
 
-    book = assert_difference -> { Book.count } => 1, -> { Author.count } => 1, -> { BookCopy.count } => 1 do
+    book = assert_difference ["Book.count", "Author.count", "BookCopy.count"], 1 do
       M4bImportService.call(file)
     end
 
@@ -31,7 +31,8 @@ class M4bImportServiceTest < ActiveSupport::TestCase
   end
 
   test "reuses an existing book with a matching title instead of creating a new one" do
-    existing = Book.create!(title: "The Hobbit", authors: [Author.create!(first_name: "J.R.R.", last_name: "Tolkien")])
+    existing = Book.create!(title: "The Hobbit",
+                            authors: [Author.create!(first_name: "J.R.R.", last_name: "Tolkien")])
     existing.book_copies.create!(book_format: :ereader)
     file = fixture_file_upload("sample.m4b", "audio/x-m4b")
 

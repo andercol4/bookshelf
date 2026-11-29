@@ -10,6 +10,7 @@ Rails.application.routes.draw do
       get :new_import
       post :import
     end
+    resources :book_series_positions, only: [:new, :create, :edit, :update, :destroy]
   end
   resources :authors
   resources :series

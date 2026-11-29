@@ -1,0 +1,43 @@
+<dialog data-controller="modal" data-action="close->modal#closed" aria-labelledby="modal_title"
+        class="m-auto w-full max-w-md rounded-lg bg-white p-6 shadow-xl backdrop:bg-black/50">
+  <h2 id="modal_title" class="mb-1 text-lg font-medium text-gray-900"><%= title %></h2>
+  <p class="mb-4 text-sm text-gray-500"><%= @book.title %></p>
+
+  <%= form_with model: [@book, @book_series_position], class: "space-y-4" do |f| %>
+    <% if @book_series_position.errors.any? %>
+      <ul class="rounded-md bg-red-50 p-3 text-sm text-red-700" role="alert">
+        <% @book_series_position.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    <% end %>
+
+    <% if @book_series_position.persisted? %>
+      <p class="text-sm text-gray-700">Series: <strong><%= @book_series_position.series_name %></strong></p>
+    <% else %>
+      <div>
+        <%= f.label :series_name, "Series", class: "block text-sm font-medium text-gray-700" %>
+        <%= f.text_field :series_name, list: "series_names", required: true, autofocus: true, autocomplete: "off",
+              class: "mt-1 block w-full rounded-md border border-gray-300 px-3 py-2" %>
+        <datalist id="series_names">
+          <% Series.order(:name).pluck(:name).each do |name| %>
+            <option value="<%= name %>"></option>
+          <% end %>
+        </datalist>
+        <p class="mt-1 text-xs text-gray-500">Pick an existing series or type a new name.</p>
+      </div>
+    <% end %>
+
+    <div>
+      <%= f.label :position, "Position in series", class: "block text-sm font-medium text-gray-700" %>
+      <%= f.number_field :position, step: "any", autofocus: @book_series_position.persisted?,
+            class: "mt-1 block w-full rounded-md border border-gray-300 px-3 py-2" %>
+      <p class="mt-1 text-xs text-gray-500">Reading order, e.g. 1, 2, or 1.5 for a novella in between.</p>
+    </div>
+
+    <div class="flex justify-end gap-2">
+      <button type="button" data-action="modal#close" class="rounded-md px-3 py-2 text-gray-700 hover:bg-gray-100">Cancel</button>
+      <%= f.submit "Save", class: "rounded-md bg-indigo-600 px-3 py-2 text-white hover:bg-indigo-700" %>
+    </div>
+  <% end %>
+</dialog>

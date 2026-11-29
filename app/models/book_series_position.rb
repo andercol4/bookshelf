@@ -12,4 +12,6 @@
 class BookSeriesPosition < ApplicationRecord
   belongs_to :book
   belongs_to :series
+
+  default_scope { order(:position) }
 end

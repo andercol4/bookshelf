@@ -26,6 +26,13 @@ jobs:
       - uses: ./.github/actions/setup
       - run: bin/rails tailwindcss:build
       - run: bin/rails db:test:prepare test
+      - run: bin/rails test:system
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: system-test-screenshots
+          path: tmp/screenshots
+          if-no-files-found: ignore
 
   brakeman:
     runs-on: ubuntu-24.04

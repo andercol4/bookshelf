@@ -1,0 +1,19 @@
+<section id="book_series_positions" class="mt-6">
+  <h2 class="mb-2">Series</h2>
+  <ul class="space-y-1">
+    <% book.book_series_positions.includes(:series).each do |series_position| %>
+      <li class="flex items-baseline gap-3">
+        <span>
+          <%= series_position.series_name %>
+          <% if series_position.position %>
+            <span class="text-gray-500">#<%= number_with_precision(series_position.position, precision: 2, strip_insignificant_zeros: true) %></span>
+          <% end %>
+        </span>
+        <%= link_to "Change position", edit_book_book_series_position_path(book, series_position),
+              data: { turbo_frame: "modal" }, class: "text-sm text-indigo-600 hover:underline" %>
+      </li>
+    <% end %>
+  </ul>
+  <%= link_to "Add to series", new_book_book_series_position_path(book),
+        data: { turbo_frame: "modal" }, class: "mt-2 inline-block text-sm text-indigo-600 hover:underline" %>
+</section>

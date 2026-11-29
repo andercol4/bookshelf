@@ -14,4 +14,16 @@ class BookSeriesPosition < ApplicationRecord
   belongs_to :series
 
   default_scope { order(:position) }
+
+  validates :series_id, uniqueness: { scope: :book_id, message: "already includes this book" }
+  validates :position, numericality: true, allow_nil: true
+
+  def series_name
+    series&.name
+  end
+
+  # A new series is saved along with this record by belongs_to autosave.
+  def series_name=(name)
+    self.series = name.present? ? Series.find_or_initialize_by(name: name.strip) : nil
+  end
 end

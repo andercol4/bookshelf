@@ -1,0 +1,32 @@
+name: Setup
+description: Build TagLib 2 (cached) and install Ruby with the bundle
+
+runs:
+  using: composite
+  steps:
+    # taglib-ruby 2.x needs TagLib 2, but Ubuntu 24.04 only ships 1.13 (same workaround as the Dockerfile)
+    - id: taglib
+      uses: actions/cache@v4
+      with:
+        path: ~/taglib
+        key: taglib-2.0.2-${{ runner.os }}-${{ runner.arch }}
+
+    - if: steps.taglib.outputs.cache-hit != 'true'
+      shell: bash
+      run: |
+        sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends libutfcpp-dev
+        curl -fsSL https://taglib.org/releases/taglib-2.0.2.tar.gz | tar xz -C /tmp
+        cmake -S /tmp/taglib-2.0.2 -B /tmp/taglib-build \
+          -DCMAKE_INSTALL_PREFIX="$HOME/taglib" -DCMAKE_INSTALL_LIBDIR=lib -DCMAKE_BUILD_TYPE=Release \
+          -DBUILD_SHARED_LIBS=ON -DBUILD_TESTING=OFF -DBUILD_EXAMPLES=OFF -DBUILD_BINDINGS=OFF
+        cmake --build /tmp/taglib-build -j"$(nproc)"
+        cmake --install /tmp/taglib-build
+
+    - shell: bash
+      run: |
+        echo "TAGLIB_DIR=$HOME/taglib" >> "$GITHUB_ENV"
+        echo "LD_LIBRARY_PATH=$HOME/taglib/lib" >> "$GITHUB_ENV"
+
+    - uses: ruby/setup-ruby@v1
+      with:
+        bundler-cache: true

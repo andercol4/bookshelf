@@ -10,3 +10,5 @@
 <% end %>
 
 <%= image_tag(@book.cover_image) if @book.cover_image.attached? %>
+
+<%= render "series_positions", book: @book %>

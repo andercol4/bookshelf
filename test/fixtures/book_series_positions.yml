@@ -1,0 +1,11 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  book: one
+  series: one
+  position: 2
+
+two:
+  book: two
+  series: one
+  position: 1.5

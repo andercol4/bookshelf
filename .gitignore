@@ -47,3 +47,5 @@ node_modules
 
 .DS_Store
 /.vscode
+# Private Kamal destination configs (servers, hosts, domain).
+/config/deploy.*.yml

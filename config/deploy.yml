@@ -4,13 +4,8 @@ service: bookshelf
 # Name of the container image.
 image: andercol4/bookshelf
 
-# Deploy to these servers.
-servers:
-  web:
-    - <home-server-ip-or-hostname>
-ssh:
-  user: <ssh-user>
-  keys: ["~/.ssh/id_ed25519"]
+# Servers, SSH, proxy host, APP_HOST and the db accessory host live in the gitignored
+# config/deploy.production.yml, so run kamal with `-d production`.
 
 # Enable SSL auto certification via Let's Encrypt and allow for multiple apps on a single web server.
 # Remove this section when using multiple web servers and ensure you terminate SSL at your load balancer.
@@ -20,7 +15,6 @@ proxy:
   ssl:
     certificate_pem: CERTIFICATE_PEM
     private_key_pem: PRIVATE_KEY_PEM
-  host: <your-domain>
   # Proxy connects to your container on port 80 by default.
   app_port: 3000
 
@@ -45,7 +39,6 @@ env:
   clear:
     RAILS_LOG_LEVEL: info
     DB_HOST: bookshelf-db
-    APP_HOST: <your-domain>
     # Run Solid Queue's job supervisor inside Puma (single-server setup).
     SOLID_QUEUE_IN_PUMA: true
 
@@ -69,7 +62,6 @@ volumes:
 accessories:
   db:
     image: postgres:16
-    host: <home-server-ip-or-hostname>
     port: 5432
     env:
       clear:

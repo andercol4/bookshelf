@@ -23,5 +23,9 @@ module Bookshelf
     #
     # config.time_zone = "Central Time (US & Canada)"
     # config.eager_load_paths << Rails.root.join("extras")
+
+    # Mission Control (/jobs) uses our session auth + admin check instead of HTTP basic auth.
+    config.mission_control.jobs.base_controller_class = "AdminController"
+    config.mission_control.jobs.http_basic_auth_enabled = false
   end
 end

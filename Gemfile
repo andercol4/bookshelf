@@ -29,6 +29,11 @@ gem "stimulus-rails"
 
 # Database-backed Active Job queue [https://github.com/rails/solid_queue]
 gem "solid_queue", "~> 1.7"
+# Web UI for Solid Queue, admin-only at /jobs [https://github.com/rails/mission_control-jobs]
+gem "mission_control-jobs", "~> 1.3"
+
+# Authorization policies [https://github.com/varvet/pundit]
+gem "pundit", "~> 2.5"
 
 # Build JSON APIs with ease [https://github.com/rails/jbuilder]
 gem "jbuilder"

@@ -1,6 +1,6 @@
 class InvitationsController < ApplicationController
   allow_unauthenticated_access only: [:show, :update]
-  before_action :require_admin, only: [:new, :create]
+  before_action -> { authorize Invitation }, only: [:new, :create]
 
   def new
     @invitation = Invitation.new
@@ -50,9 +50,5 @@ class InvitationsController < ApplicationController
   def find_pending_invitation
     invitation = Invitation.find_by(token: params[:token])
     invitation if invitation&.pending?
-  end
-
-  def require_admin
-    redirect_to root_path, alert: "Not authorized." unless Current.user&.admin?
   end
 end

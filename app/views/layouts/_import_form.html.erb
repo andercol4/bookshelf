@@ -1,0 +1,5 @@
+<%= form_with url: import_books_path, method: :post, html: { multipart: true, class: local_assigns[:class] }, data: { turbo_stream: true } do %>
+  <%= file_field_tag :file, id: nil, accept: ".epub,.m4a,.mp4,.m4b", aria: { label: "Book file (EPUB or M4B)" },
+        class: "block w-full min-w-0 text-sm text-stone-700 file:mr-3 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100" %>
+  <%= submit_tag "Import", class: "shrink-0 bg-indigo-600 text-white text-sm font-semibold rounded-md py-1.5 px-3 hover:bg-indigo-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600" %>
+<% end %>

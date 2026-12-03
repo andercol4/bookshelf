@@ -8,19 +8,19 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
   end
 
-  test "sidebar actions are hidden when not signed in" do
+  test "nav actions are hidden when not signed in" do
     get new_session_path
 
     assert_select "form[action='#{import_books_path}']", count: 0
-    assert_select "a[href='#{authors_path}'] span", text: "Authors", count: 0
+    assert_select "a[href='#{authors_path}']", text: "Authors", count: 0
   end
 
-  test "sidebar actions are shown when signed in" do
+  test "nav actions are shown when signed in" do
     sign_in_as(@user)
     get books_path
 
     assert_select "form[action='#{import_books_path}']"
-    assert_select "a[href='#{authors_path}'] span", text: "Authors"
+    assert_select "a[href='#{authors_path}']", text: "Authors"
   end
 
   test "create with valid credentials" do

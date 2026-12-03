@@ -12,3 +12,6 @@ application.register("modal", ModalController)
 
 import NestedFormController from "./nested_form_controller"
 application.register("nested-form", NestedFormController)
+
+import DrawerController from "./drawer_controller"
+application.register("drawer", DrawerController)

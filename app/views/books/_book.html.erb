@@ -1,10 +1,6 @@
 <%# Phone: compact horizontal list row %>
 <div class="flex md:hidden items-center gap-3 p-3 bg-white rounded-lg shadow-sm border border-stone-200">
-  <% if book.cover_image.attached? %>
-    <%= image_tag(book.cover_image, alt: "Cover Image", class: "w-10 h-14 object-cover rounded shrink-0") %>
-  <% else %>
-    <div class="w-10 h-14 bg-stone-200 rounded shrink-0"></div>
-  <% end %>
+  <%= book_cover(book, class: "w-10 h-14 object-cover rounded shrink-0") %>
   <div class="min-w-0">
     <h2 class="text-sm font-semibold text-gray-900 truncate"><%= book.title %></h2>
     <p class="text-xs text-gray-500 truncate"><%= book.authors.map(&:name).join(", ") %></p>
@@ -17,9 +13,7 @@
     <h2 class="card-title text-base text-gray-900 mb-1"><%= book.title %></h2>
     <h3 class="text-sm font-medium text-gray-600 mb-3"><%= book.authors.map(&:name).join(", ") %></h3>
     <div class="flex gap-4 mb-3">
-      <% if book.cover_image.attached? %>
-        <%= image_tag(book.cover_image, alt: "Cover Image", class: "rounded w-1/3 object-cover") %>
-      <% end %>
+      <%= book_cover(book, class: "rounded w-1/3 aspect-[2/3] object-cover shrink-0") %>
       <% if (epub = book.epub_copy) %>
         <div>
           <%= link_to "Download Epub", rails_blob_path(epub.file, disposition: "attachment"), class: "text-xs font-medium text-indigo-700 hover:text-indigo-500 hover:underline", data: { turbo: false } %>

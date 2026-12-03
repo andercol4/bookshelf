@@ -6,78 +6,72 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <%= csrf_meta_tags %>
   <%= csp_meta_tag %>
-    <%= stylesheet_link_tag "tailwind", "data-turbo-track": "reload" %>
   <%= stylesheet_link_tag "tailwind", "data-turbo-track": "reload" %>
-    <%= stylesheet_link_tag "tailwind", "data-turbo-track": "reload" %>
-
   <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
   <%= javascript_importmap_tags %>
 </head>
 
-<body>
-  <nav class="font-sans flex flex-col text-center sm:flex-row sm:text-left sm:justify-between py-4 px-6 bg-slate-300 shadow sm:items-baseline w-full">
-    <div class="mb-2 sm:mb-0">
-      <%= link_to "BookShelf", root_path, {class: "text-2xl no-underline text-gray-900 hover:text-blue-900"} %>
-    </div>
-    <div>
-      <%= link_to "Shelf", books_path, {class: "text-lg no-underline text-gray-900 hover:text-blue-900 ml-2"} %>
-      <%= link_to "Authors", authors_path, {class: "text-lg no-underline text-gray-900 hover:text-blue-900 ml-2"} %>
-      <% if Current.user %>
-        <%= link_to "Sign out", session_path, {class: "text-lg no-underline text-gray-900 hover:text-blue-900 ml-2", data: { "turbo-method": :delete }} %>
-      <% end %>
-    </div>
-  </nav>
+<body class="min-h-dvh bg-stone-100">
+  <% link_class = "text-gray-900 hover:text-blue-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 rounded-sm" %>
+  <header data-controller="drawer" class="flex items-center gap-3 py-3 px-4 md:px-6 md:gap-8 bg-slate-300 shadow">
+    <% if authenticated? %>
+      <button type="button" data-action="drawer#open" aria-label="Open menu" aria-haspopup="dialog"
+              class="md:hidden -ml-1 p-2 rounded-md text-gray-900 hover:bg-slate-400/50 focus-visible:outline-2 focus-visible:outline-indigo-600">
+        <svg class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <path d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      </button>
+    <% end %>
 
-  <div class="flex">
-    <!-- Left Sidebar — hidden on phones, visible on md+ -->
-    <div class="hidden md:block border border-t-2 border-slate-500 w-72 shrink-0 bg-slate-200 border-r border-stone-200 min-h-screen py-4 px-0 m-0">
-      <% if authenticated? %>
-        <div class="divide-y divide-gray-200 bg-white shadow rounded mx-0">
-          <%= link_to books_path do %>
-            <div class="px-4 py-3 grid gap-4 border-b-2 border-slate-200">
-              <span class="text-sm font-medium text-gray-500">Books</span>
-            </div>
-          <% end %>
-          <%= link_to authors_path do %>
-            <div class="px-4 py-3 grid gap-4 border-b-2 border-slate-200">
-              <span class="text-sm font-medium text-gray-500">Authors</span>
-            </div>
-          <% end %>
-          <div class="px-4 py-3 grid  gap-4 border-b-2 border-slate-200">
-            <span class="text-sm font-medium text-gray-500">Series</span>
+    <%= link_to "BookShelf", root_path, class: "text-2xl #{link_class}" %>
+
+    <% if authenticated? %>
+      <nav aria-label="Main" class="hidden md:flex items-center gap-6 text-lg">
+        <%= link_to "Books", books_path, class: link_class %>
+        <%= link_to "Authors", authors_path, class: link_class %>
+      </nav>
+      <div class="hidden md:flex items-center gap-6 ml-auto">
+        <%= render "layouts/import_form", class: "flex items-center gap-2 w-80" %>
+        <%= link_to "Sign out", session_path, class: link_class, data: { turbo_method: :delete } %>
+      </div>
+
+      <dialog data-drawer-target="dialog" data-action="click->drawer#closeOnBackdrop" aria-label="Menu"
+              class="fixed inset-y-0 left-0 m-0 p-0 h-full max-h-none w-72 max-w-[85vw] bg-slate-200 shadow-xl backdrop:bg-slate-900/40
+                     -translate-x-full open:translate-x-0 starting:open:-translate-x-full
+                     transition-[translate,display,overlay] transition-discrete duration-200 ease-out motion-reduce:transition-none">
+        <div class="flex h-full flex-col gap-6 p-4">
+          <div class="flex items-center justify-between">
+            <%= link_to "BookShelf", root_path, class: "text-2xl #{link_class}" %>
+            <button type="button" data-action="drawer#close" aria-label="Close menu"
+                    class="p-2 rounded-md text-gray-900 hover:bg-slate-300 focus-visible:outline-2 focus-visible:outline-indigo-600">
+              <svg class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                <path d="M6 6l12 12M18 6L6 18" />
+              </svg>
+            </button>
           </div>
-          <div class="px-4 py-3 grid  gap-4 border-b-2 border-slate-200">
-            <span class="text-sm font-medium text-gray-500">Publishers</span>
+
+          <nav aria-label="Main" class="flex flex-col bg-white rounded shadow divide-y divide-slate-200 text-lg">
+            <%= link_to "Books", books_path, class: "px-4 py-3 #{link_class}" %>
+            <%= link_to "Authors", authors_path, class: "px-4 py-3 #{link_class}" %>
+          </nav>
+
+          <div>
+            <h2 class="text-sm font-medium text-stone-700 mb-2">Import book</h2>
+            <%= render "layouts/import_form", class: "flex flex-col gap-3" %>
           </div>
+
+          <%= link_to "Sign out", session_path, class: "mt-auto text-lg #{link_class}", data: { turbo_method: :delete } %>
         </div>
+      </dialog>
+    <% end %>
+  </header>
 
-        <%#= turbo_frame_tag "NewBook" do %>
-          <%#= render "books/new_book_links" %>
-        <%# end %>
-
-        <div class="mt-6">
-          <h2 class="text-sm font-medium text-stone-700 mb-2">Import Book</h2>
-          <%= form_with url: import_books_path, method: :post, html: { multipart: true, class: "space-y-3" }, data: { turbo_stream: true } do %>
-            <div>
-              <%= file_field_tag :file, accept: ".epub,.m4a,.mp4,.m4b", class: "block w-full text-sm text-stone-700 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100" %>
-            </div>
-            <div>
-              <%= submit_tag "Import", class: "w-full bg-indigo-600 text-white rounded-md py-2 px-3 hover:bg-indigo-700 transition" %>
-            </div>
-          <% end %>
-
-        </div>
-      <% end %>
-    </div>
-
-    <!-- Main Content -->
-    <div class="flex-1 p-6">
-      <%= turbo_frame_tag "flash_alerts" do %>
-        <%= render "layouts/flash_alerts" %>
-      <% end %>
-      <%= yield %>
-    </div>
-  </div>
+  <main class="p-6">
+    <%= turbo_frame_tag "flash_alerts" do %>
+      <%= render "layouts/flash_alerts" %>
+    <% end %>
+    <%= yield %>
+  </main>
   <%= turbo_frame_tag "modal" %>
 </body>
 

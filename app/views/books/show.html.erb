@@ -9,6 +9,6 @@
   <%= link_to copy.file.filename, rails_blob_path(copy.file, disposition: 'attachment') if copy.file.attached? %>
 <% end %>
 
-<%= image_tag(@book.cover_image) if @book.cover_image.attached? %>
+<%= book_cover(@book, class: "w-48 aspect-[2/3] object-cover rounded") %>
 
 <%= render "series_positions", book: @book %>

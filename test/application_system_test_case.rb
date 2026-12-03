@@ -17,6 +17,6 @@ end
 Capybara::Selenium::Driver::ChromeDriver.prepend(ClearAppOriginOnReset)
 
 class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
-  # CI runners have no display
-  driven_by :selenium, using: ENV["CI"] ? :headless_chrome : :chrome, screen_size: [1400, 1400]
+  # HEADED=1 bin/rails test:system shows the browser for debugging
+  driven_by :selenium, using: ENV["HEADED"] ? :chrome : :headless_chrome, screen_size: [1400, 1400]
 end

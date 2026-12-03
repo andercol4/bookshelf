@@ -1,26 +1,12 @@
-<%# Links break out of the BookList frame (_top) so the show page loads as a full page. Cover links are a redundant click target, so they're hidden from keyboard/screen readers. %>
-<%# Phone: compact horizontal list row %>
-<div class="flex md:hidden items-center gap-3 p-3 bg-white rounded-lg shadow-sm border border-stone-200">
-  <%= link_to book, class: "shrink-0", tabindex: -1, aria: { hidden: true }, data: { turbo_frame: "_top" } do %>
-    <%= book_cover(book, class: "w-10 h-14 object-cover rounded") %>
-  <% end %>
-  <div class="min-w-0">
-    <h2 class="text-sm font-semibold text-gray-900 truncate"><%= link_to book.title, book, class: "hover:underline", data: { turbo_frame: "_top" } %></h2>
-    <p class="text-xs text-gray-500 truncate"><%= book.authors.map(&:name).join(", ") %></p>
-  </div>
-  <div class="ml-auto"><%= render "books/format_icons", book: %></div>
-</div>
-
-<%# md+: full card with cover %>
-<div class="hidden md:block mt-4 card bg-white shadow-md hover:shadow-lg transition-shadow">
-  <div class="card-body p-4">
-    <h2 class="card-title text-base text-gray-900 mb-1"><%= link_to book.title, book, class: "hover:underline", data: { turbo_frame: "_top" } %></h2>
-    <div class="flex items-center justify-between gap-2 mb-3">
-      <h3 class="text-sm font-medium text-gray-600"><%= book.authors.map(&:name).join(", ") %></h3>
-      <%= render "books/format_icons", book: %>
-    </div>
-    <%= link_to book, class: "block w-1/3", tabindex: -1, aria: { hidden: true }, data: { turbo_frame: "_top" } do %>
+<%# Links break out of the BookList frame (_top) so the show page loads as a full page. The cover link is a redundant click target, so it's hidden from keyboard/screen readers. %>
+<%# Phone: title and author across the top, then cover with download buttons beside its bottom. md+: title and author beside the top of the cover, download buttons beside its bottom. %>
+<div class="mt-4 card bg-white shadow-md hover:shadow-lg transition-shadow">
+  <div class="card-body md:p-4 grid grid-cols-[minmax(0,1fr)_minmax(0,2fr)] md:grid-rows-[auto_auto_1fr] gap-x-4 gap-y-1">
+    <h2 class="col-span-2 md:col-span-1 md:col-start-2 md:row-start-1 text-base text-gray-900"><%= link_to book.title, book, class: "hover:underline", data: { turbo_frame: "_top" } %></h2>
+    <h3 class="col-span-2 md:col-span-1 md:col-start-2 md:row-start-2 text-sm font-medium text-gray-600"><%= book.authors.map(&:name).join(", ") %></h3>
+    <%= link_to book, class: "block mt-2 md:mt-0 md:col-start-1 md:row-start-1 md:row-span-3", tabindex: -1, aria: { hidden: true }, data: { turbo_frame: "_top" } do %>
       <%= book_cover(book, class: "rounded w-full aspect-[2/3] object-cover") %>
     <% end %>
+    <div class="self-end md:col-start-2 md:row-start-3"><%= render "books/format_icons", book: %></div>
   </div>
 </div>

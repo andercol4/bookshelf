@@ -1,17 +1,26 @@
-<%# Icons from Lucide (ISC license). A missing format is shown red with a slash through it. %>
-<% formats = book.book_copies.map(&:book_format) %>
+<%# Icons from Lucide (ISC license). An available format is a download button; a missing one is red with a slash through it. %>
 <% icons = {
-     "ereader" => ["Epub", ["M12 7v14", "M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"]],
-     "audiobook" => ["Audiobook", ["M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"]],
+     "ereader" => ["Download Book", "No epub", ["M12 7v14", "M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"]],
+     "audiobook" => ["Download Audio", "No audiobook", ["M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"]],
    } %>
-<div class="flex gap-1.5 shrink-0">
-  <% icons.each do |format, (label, paths)| %>
-    <% has = formats.include?(format) %>
-    <% label = "No #{label.downcase}" unless has %>
-    <svg class="size-4 <%= has ? "text-gray-600" : "text-red-600" %>" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="<%= label %>">
-      <title><%= label %></title>
-      <% paths.each do |d| %><path d="<%= d %>" /><% end %>
-      <% unless has %><path d="m2 2 20 20" /><% end %>
-    </svg>
+<div class="flex flex-col divide-y divide-gray-200">
+  <% icons.each do |format, (download_label, missing_label, paths)| %>
+    <% copy = book.book_copies.find { |c| c.book_format == format && c.file.attached? } %>
+    <% icon = capture do %>
+      <svg class="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <% paths.each do |d| %><path d="<%= d %>" /><% end %>
+        <% unless copy %><path d="m2 2 20 20" /><% end %>
+      </svg>
+    <% end %>
+    <% if copy %>
+      <%= link_to rails_blob_path(copy.file, disposition: "attachment"), title: download_label, data: { turbo: false },
+                  class: "flex items-center gap-1.5 px-2 py-1.5 text-sm text-indigo-700 hover:bg-indigo-600 hover:text-stone-50" do %>
+        <%= icon %><span><%= download_label %></span>
+      <% end %>
+    <% else %>
+      <span class="flex items-center gap-1.5 px-2 py-1.5 text-sm text-red-600" title="<%= missing_label %>">
+        <%= icon %><span><%= missing_label %></span>
+      </span>
+    <% end %>
   <% end %>
 </div>

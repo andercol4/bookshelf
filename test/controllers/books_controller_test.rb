@@ -9,19 +9,26 @@ class BooksControllerTest < ActionDispatch::IntegrationTest
     get books_path
 
     assert_response :success
-    assert_select "a[href=?][data-turbo-frame=_top]", book_path(books(:one)), count: 4
+    assert_select "a[href=?][data-turbo-frame=_top]", book_path(books(:one)), count: 2
     assert_no_match "Download Epub", response.body
   end
 
-  test "index shows each digital format icon, struck through in red when missing" do
+  test "index shows a download button per format with a file, and a red placeholder when missing" do
+    # Fixture book :one has an ereader and an audiobook copy; :two has none.
+    books(:one).book_copies.each do |copy|
+      copy.file.attach(io: StringIO.new("x"), filename: "#{copy.book_format}.bin")
+    end
+
     get books_path
 
-    # Fixture book :one has an ereader and an audiobook copy; :two has none.
-    # Each card renders twice (phone + md).
-    assert_select "svg[aria-label=Epub]", count: 2
-    assert_select "svg[aria-label=Audiobook]", count: 2
-    assert_select "svg.text-red-600[aria-label='No epub']", count: 2
-    assert_select "svg.text-red-600[aria-label='No audiobook']", count: 2
+    %w(ereader audiobook).each do |format|
+      copy = books(:one).book_copies.find { |c| c.book_format == format }
+      assert_select "a[href=?]", rails_blob_path(copy.file, disposition: "attachment")
+    end
+    assert_select "a", text: "Download Book", count: 1
+    assert_select "a", text: "Download Audio", count: 1
+    assert_select "span.text-red-600", text: "No epub", count: 1
+    assert_select "span.text-red-600", text: "No audiobook", count: 1
   end
 
   test "import with an epub file fills title, author and cover image from metadata" do

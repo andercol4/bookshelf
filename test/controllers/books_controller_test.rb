@@ -13,13 +13,15 @@ class BooksControllerTest < ActionDispatch::IntegrationTest
     assert_no_match "Download Epub", response.body
   end
 
-  test "index shows an icon for each digital format a book has" do
+  test "index shows each digital format icon, struck through in red when missing" do
     get books_path
 
     # Fixture book :one has an ereader and an audiobook copy; :two has none.
     # Each card renders twice (phone + md).
     assert_select "svg[aria-label=Epub]", count: 2
     assert_select "svg[aria-label=Audiobook]", count: 2
+    assert_select "svg.text-red-600[aria-label='No epub']", count: 2
+    assert_select "svg.text-red-600[aria-label='No audiobook']", count: 2
   end
 
   test "import with an epub file fills title, author and cover image from metadata" do

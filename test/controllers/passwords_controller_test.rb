@@ -64,6 +64,6 @@ class PasswordsControllerTest < ActionDispatch::IntegrationTest
   private
 
   def assert_notice(text)
-    assert_select "div", /#{text}/
+    assert_select ".notice, .alert", /#{text}/
   end
 end

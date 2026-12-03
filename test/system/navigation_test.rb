@@ -9,7 +9,11 @@ class NavigationTest < ApplicationSystemTestCase
     assert_no_current_path new_session_path
   end
 
-  teardown { page.current_window.resize_to(1400, 1400) }
+  teardown do
+    page.current_window.resize_to(1400, 1400)
+    # The browser is reused across tests, so undo any color-scheme emulation.
+    page.driver.browser.execute_cdp("Emulation.setEmulatedMedia", features: [])
+  end
 
   test "wide screens show the top menu without a hamburger" do
     assert_no_selector "[aria-label='Open menu']"
@@ -28,5 +32,33 @@ class NavigationTest < ApplicationSystemTestCase
     find("[aria-label='Open menu']").click
     find("dialog[open]").send_keys(:escape)
     assert_no_selector "dialog[open]"
+  end
+
+  test "theme toggle switches light and dark and remembers the choice" do
+    emulate_color_scheme "light"
+    visit authors_path
+    assert_selector "html[data-theme='light']", visible: :all
+    click_on "Theme: Light"
+    assert_selector "html[data-theme='dark']", visible: :all
+
+    visit books_path
+    assert_selector "html[data-theme='dark']", visible: :all
+    click_on "Theme: Dark"
+    assert_selector "html[data-theme='light']", visible: :all
+  end
+
+  test "theme starts dark when the OS prefers dark" do
+    emulate_color_scheme "dark"
+    visit authors_path
+    assert_button "Theme: Dark"
+    assert_selector "html[data-theme='dark']", visible: :all
+  end
+
+  private
+
+  # Pins the OS preference so the tests don't depend on the machine's light/dark setting.
+  def emulate_color_scheme(value)
+    page.driver.browser.execute_cdp("Emulation.setEmulatedMedia",
+                                    features: [{ name: "prefers-color-scheme", value: value }])
   end
 end

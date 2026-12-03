@@ -5,6 +5,25 @@ class BooksControllerTest < ActionDispatch::IntegrationTest
     sign_in_as users(:one)
   end
 
+  test "index links each book's title and cover to its show page outside the BookList frame" do
+    get books_path
+
+    assert_response :success
+    assert_select "a[href=?][data-turbo-frame=_top]", book_path(books(:one)), count: 4
+    assert_no_match "Download Epub", response.body
+  end
+
+  test "index shows each digital format icon, struck through in red when missing" do
+    get books_path
+
+    # Fixture book :one has an ereader and an audiobook copy; :two has none.
+    # Each card renders twice (phone + md).
+    assert_select "svg[aria-label=Epub]", count: 2
+    assert_select "svg[aria-label=Audiobook]", count: 2
+    assert_select "svg.text-red-600[aria-label='No epub']", count: 2
+    assert_select "svg.text-red-600[aria-label='No audiobook']", count: 2
+  end
+
   test "import with an epub file fills title, author and cover image from metadata" do
     file = fixture_file_upload("sample.epub", "application/epub+zip")
 

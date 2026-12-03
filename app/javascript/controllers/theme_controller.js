@@ -19,6 +19,6 @@ export default class extends Controller {
   }
 
   render() {
-    this.element.textContent = this.theme === "dark" ? "Theme: Dark" : "Theme: Light"
+    this.element.setAttribute("aria-checked", this.theme === "dark")
   }
 }

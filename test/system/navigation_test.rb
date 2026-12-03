@@ -38,19 +38,21 @@ class NavigationTest < ApplicationSystemTestCase
     emulate_color_scheme "light"
     visit authors_path
     assert_selector "html[data-theme='light']", visible: :all
-    click_on "Theme: Light"
+    assert_selector "[role=switch][aria-checked=false]", text: "Dark mode"
+    click_on "Dark mode"
     assert_selector "html[data-theme='dark']", visible: :all
 
     visit books_path
     assert_selector "html[data-theme='dark']", visible: :all
-    click_on "Theme: Dark"
+    assert_selector "[role=switch][aria-checked=true]", text: "Dark mode"
+    click_on "Dark mode"
     assert_selector "html[data-theme='light']", visible: :all
   end
 
   test "theme starts dark when the OS prefers dark" do
     emulate_color_scheme "dark"
     visit authors_path
-    assert_button "Theme: Dark"
+    assert_selector "[role=switch][aria-checked=true]", text: "Dark mode"
     assert_selector "html[data-theme='dark']", visible: :all
   end
 

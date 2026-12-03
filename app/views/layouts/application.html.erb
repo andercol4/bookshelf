@@ -42,8 +42,13 @@
       </div>
     <% end %>
 
-    <button type="button" data-controller="theme" data-action="theme#toggle"
-            class="<%= authenticated? ? "ml-auto md:ml-0" : "ml-auto" %> text-sm <%= link_class %>">Theme</button>
+    <button type="button" role="switch" aria-checked="false" data-controller="theme" data-action="theme#toggle"
+            class="<%= authenticated? ? "ml-auto md:ml-0" : "ml-auto" %> group flex items-center gap-2 text-sm <%= link_class %>">
+      Dark mode
+      <span class="flex h-5 w-9 items-center rounded-full bg-slate-500 group-aria-checked:bg-indigo-600 transition-colors motion-reduce:transition-none">
+        <span class="size-4 translate-x-0.5 rounded-full bg-white shadow transition-transform group-aria-checked:translate-x-4.5 motion-reduce:transition-none"></span>
+      </span>
+    </button>
 
     <% if authenticated? %>
       <dialog data-drawer-target="dialog" data-action="click->drawer#closeOnBackdrop" aria-label="Menu"

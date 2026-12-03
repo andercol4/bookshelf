@@ -22,7 +22,8 @@
 /* Dark mode mirrors each used color scale (50<->950, 100<->900, ...), so every existing
    text/background pair keeps its contrast without per-class dark: variants.
    New color families used in views must be added here too.
-   Follows the OS unless the theme toggle sets data-theme on <html>. */
+   data-theme on <html> (set from the OS or the saved toggle choice) picks the mode;
+   without JS it follows the OS. */
 :root {
   color-scheme: light dark;
 }

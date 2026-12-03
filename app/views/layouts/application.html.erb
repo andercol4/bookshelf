@@ -9,8 +9,12 @@
   <%= stylesheet_link_tag "tailwind", "data-turbo-track": "reload" %>
   <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
   <%= javascript_importmap_tags %>
-  <%# Runs before first paint so a saved theme doesn't flash the OS one. %>
-  <script>document.documentElement.dataset.theme = localStorage.getItem("theme") || "system"</script>
+  <%# Runs before first paint: saved choice, else the OS setting, so the page never flashes the wrong theme. %>
+  <script>
+    const theme = localStorage.getItem("theme")
+    document.documentElement.dataset.theme = theme === "light" || theme === "dark" ? theme
+      : matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"
+  </script>
 </head>
 
 <body class="min-h-dvh bg-stone-100">
@@ -38,7 +42,7 @@
       </div>
     <% end %>
 
-    <button type="button" data-controller="theme" data-action="theme#cycle"
+    <button type="button" data-controller="theme" data-action="theme#toggle"
             class="<%= authenticated? ? "ml-auto md:ml-0" : "ml-auto" %> text-sm <%= link_class %>">Theme</button>
 
     <% if authenticated? %>

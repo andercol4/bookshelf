@@ -1,22 +1,24 @@
 import { Controller } from "@hotwired/stimulus"
 
-const MODES = ["system", "light", "dark"]
-
-// Cycles System -> Light -> Dark; the CSS palette switches on <html data-theme>.
+// Toggles light/dark. The starting theme (saved choice, else the OS setting)
+// is set on <html data-theme> by the inline script in the layout's <head>.
 export default class extends Controller {
   connect() {
-    this.apply(localStorage.getItem("theme") || "system")
+    this.render()
   }
 
-  cycle() {
-    const mode = MODES[(MODES.indexOf(this.mode) + 1) % MODES.length]
-    localStorage.setItem("theme", mode)
-    this.apply(mode)
+  toggle() {
+    const theme = this.theme === "dark" ? "light" : "dark"
+    localStorage.setItem("theme", theme)
+    document.documentElement.dataset.theme = theme
+    this.render()
   }
 
-  apply(mode) {
-    this.mode = MODES.includes(mode) ? mode : "system"
-    document.documentElement.dataset.theme = this.mode
-    this.element.textContent = `Theme: ${this.mode[0].toUpperCase()}${this.mode.slice(1)}`
+  get theme() {
+    return document.documentElement.dataset.theme
+  }
+
+  render() {
+    this.element.textContent = this.theme === "dark" ? "Theme: Dark" : "Theme: Light"
   }
 }

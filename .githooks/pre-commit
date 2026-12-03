@@ -1,0 +1,19 @@
+#!/bin/sh
+# Autocorrect staged Ruby files with RuboCop, re-stage them, and block the commit on offenses it can't fix.
+# Skip once with: git commit --no-verify
+
+files=$(git diff --cached --name-only --diff-filter=ACMR -- '*.rb' '*.rake' '*.jbuilder' 'Gemfile' 'Rakefile' 'config.ru')
+[ -z "$files" ] && exit 0
+
+# Re-staging would sweep unstaged hunks into the commit, so refuse partially staged files.
+partial=$(git diff --name-only -- $files)
+if [ -n "$partial" ]; then
+  echo "pre-commit: these files have unstaged changes; stage or stash them first:" >&2
+  echo "$partial" >&2
+  exit 1
+fi
+
+bin/rubocop --autocorrect --force-exclusion $files
+status=$?
+git add $files
+exit $status

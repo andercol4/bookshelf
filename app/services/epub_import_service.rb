@@ -28,7 +28,7 @@ class EpubImportService
       )
     end
 
-    book_copy = book.book_copies.build
+    book_copy = book.book_copies.build(book_format: :ereader)
     book_copy.file.attach(io: File.open(file.path), filename: file.original_filename)
     book.save
     book_copy.save

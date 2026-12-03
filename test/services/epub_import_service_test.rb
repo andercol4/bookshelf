@@ -18,6 +18,7 @@ class EpubImportServiceTest < ActiveSupport::TestCase
 
     copy = book.book_copies.first
     assert copy.file.attached?
+    assert_equal "ereader", copy.book_format
   end
 
   test "reuses an existing book with a matching title instead of creating a new one" do

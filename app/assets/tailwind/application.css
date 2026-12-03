@@ -18,3 +18,81 @@
     box-shadow: var(--shadow-xl);
   }
 }
+
+/* Dark mode mirrors each used color scale (50<->950, 100<->900, ...), so every existing
+   text/background pair keeps its contrast without per-class dark: variants.
+   New color families used in views must be added here too.
+   Follows the OS unless the theme toggle sets data-theme on <html>. */
+:root {
+  color-scheme: light dark;
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+:root {
+  --color-gray-50: light-dark(oklch(98.5% 0.002 247.839), oklch(13% 0.028 261.692));
+  --color-gray-100: light-dark(oklch(96.7% 0.003 264.542), oklch(21% 0.034 264.665));
+  --color-gray-200: light-dark(oklch(92.8% 0.006 264.531), oklch(27.8% 0.033 256.848));
+  --color-gray-300: light-dark(oklch(87.2% 0.01 258.338), oklch(37.3% 0.034 259.733));
+  --color-gray-400: light-dark(oklch(70.7% 0.022 261.325), oklch(44.6% 0.03 256.802));
+  --color-gray-600: light-dark(oklch(44.6% 0.03 256.802), oklch(70.7% 0.022 261.325));
+  --color-gray-700: light-dark(oklch(37.3% 0.034 259.733), oklch(87.2% 0.01 258.338));
+  --color-gray-800: light-dark(oklch(27.8% 0.033 256.848), oklch(92.8% 0.006 264.531));
+  --color-gray-900: light-dark(oklch(21% 0.034 264.665), oklch(96.7% 0.003 264.542));
+  --color-gray-950: light-dark(oklch(13% 0.028 261.692), oklch(98.5% 0.002 247.839));
+  --color-stone-50: light-dark(oklch(98.5% 0.001 106.423), oklch(14.7% 0.004 49.25));
+  --color-stone-100: light-dark(oklch(97% 0.001 106.424), oklch(21.6% 0.006 56.043));
+  --color-stone-200: light-dark(oklch(92.3% 0.003 48.717), oklch(26.8% 0.007 34.298));
+  --color-stone-300: light-dark(oklch(86.9% 0.005 56.366), oklch(37.4% 0.01 67.558));
+  --color-stone-400: light-dark(oklch(70.9% 0.01 56.259), oklch(44.4% 0.011 73.639));
+  --color-stone-600: light-dark(oklch(44.4% 0.011 73.639), oklch(70.9% 0.01 56.259));
+  --color-stone-700: light-dark(oklch(37.4% 0.01 67.558), oklch(86.9% 0.005 56.366));
+  --color-stone-800: light-dark(oklch(26.8% 0.007 34.298), oklch(92.3% 0.003 48.717));
+  --color-stone-900: light-dark(oklch(21.6% 0.006 56.043), oklch(97% 0.001 106.424));
+  --color-stone-950: light-dark(oklch(14.7% 0.004 49.25), oklch(98.5% 0.001 106.423));
+  --color-slate-50: light-dark(oklch(98.4% 0.003 247.858), oklch(12.9% 0.042 264.695));
+  --color-slate-100: light-dark(oklch(96.8% 0.007 247.896), oklch(20.8% 0.042 265.755));
+  --color-slate-200: light-dark(oklch(92.9% 0.013 255.508), oklch(27.9% 0.041 260.031));
+  --color-slate-300: light-dark(oklch(86.9% 0.022 252.894), oklch(37.2% 0.044 257.287));
+  --color-slate-400: light-dark(oklch(70.4% 0.04 256.788), oklch(44.6% 0.043 257.281));
+  --color-slate-600: light-dark(oklch(44.6% 0.043 257.281), oklch(70.4% 0.04 256.788));
+  --color-slate-700: light-dark(oklch(37.2% 0.044 257.287), oklch(86.9% 0.022 252.894));
+  --color-slate-800: light-dark(oklch(27.9% 0.041 260.031), oklch(92.9% 0.013 255.508));
+  --color-slate-900: light-dark(oklch(20.8% 0.042 265.755), oklch(96.8% 0.007 247.896));
+  --color-slate-950: light-dark(oklch(12.9% 0.042 264.695), oklch(98.4% 0.003 247.858));
+  --color-indigo-50: light-dark(oklch(96.2% 0.018 272.314), oklch(25.7% 0.09 281.288));
+  --color-indigo-100: light-dark(oklch(93% 0.034 272.788), oklch(35.9% 0.144 278.697));
+  --color-indigo-200: light-dark(oklch(87% 0.065 274.039), oklch(39.8% 0.195 277.366));
+  --color-indigo-300: light-dark(oklch(78.5% 0.115 274.713), oklch(45.7% 0.24 277.023));
+  --color-indigo-400: light-dark(oklch(67.3% 0.182 276.935), oklch(51.1% 0.262 276.966));
+  --color-indigo-600: light-dark(oklch(51.1% 0.262 276.966), oklch(67.3% 0.182 276.935));
+  --color-indigo-700: light-dark(oklch(45.7% 0.24 277.023), oklch(78.5% 0.115 274.713));
+  --color-indigo-800: light-dark(oklch(39.8% 0.195 277.366), oklch(87% 0.065 274.039));
+  --color-indigo-900: light-dark(oklch(35.9% 0.144 278.697), oklch(93% 0.034 272.788));
+  --color-indigo-950: light-dark(oklch(25.7% 0.09 281.288), oklch(96.2% 0.018 272.314));
+  --color-blue-50: light-dark(oklch(97% 0.014 254.604), oklch(28.2% 0.091 267.935));
+  --color-blue-100: light-dark(oklch(93.2% 0.032 255.585), oklch(37.9% 0.146 265.522));
+  --color-blue-200: light-dark(oklch(88.2% 0.059 254.128), oklch(42.4% 0.199 265.638));
+  --color-blue-300: light-dark(oklch(80.9% 0.105 251.813), oklch(48.8% 0.243 264.376));
+  --color-blue-400: light-dark(oklch(70.7% 0.165 254.624), oklch(54.6% 0.245 262.881));
+  --color-blue-600: light-dark(oklch(54.6% 0.245 262.881), oklch(70.7% 0.165 254.624));
+  --color-blue-700: light-dark(oklch(48.8% 0.243 264.376), oklch(80.9% 0.105 251.813));
+  --color-blue-800: light-dark(oklch(42.4% 0.199 265.638), oklch(88.2% 0.059 254.128));
+  --color-blue-900: light-dark(oklch(37.9% 0.146 265.522), oklch(93.2% 0.032 255.585));
+  --color-blue-950: light-dark(oklch(28.2% 0.091 267.935), oklch(97% 0.014 254.604));
+  --color-red-50: light-dark(oklch(97.1% 0.013 17.38), oklch(25.8% 0.092 26.042));
+  --color-red-100: light-dark(oklch(93.6% 0.032 17.717), oklch(39.6% 0.141 25.723));
+  --color-red-200: light-dark(oklch(88.5% 0.062 18.334), oklch(44.4% 0.177 26.899));
+  --color-red-300: light-dark(oklch(80.8% 0.114 19.571), oklch(50.5% 0.213 27.518));
+  --color-red-400: light-dark(oklch(70.4% 0.191 22.216), oklch(57.7% 0.245 27.325));
+  --color-red-600: light-dark(oklch(57.7% 0.245 27.325), oklch(70.4% 0.191 22.216));
+  --color-red-700: light-dark(oklch(50.5% 0.213 27.518), oklch(80.8% 0.114 19.571));
+  --color-red-800: light-dark(oklch(44.4% 0.177 26.899), oklch(88.5% 0.062 18.334));
+  --color-red-900: light-dark(oklch(39.6% 0.141 25.723), oklch(93.6% 0.032 17.717));
+  --color-red-950: light-dark(oklch(25.8% 0.092 26.042), oklch(97.1% 0.013 17.38));
+  --color-white: light-dark(#fff, oklch(26.8% 0.007 34.298));
+}

@@ -29,4 +29,16 @@ class NavigationTest < ApplicationSystemTestCase
     find("dialog[open]").send_keys(:escape)
     assert_no_selector "dialog[open]"
   end
+
+  test "theme toggle cycles system, light, dark and remembers the choice" do
+    assert_selector "html[data-theme='system']", visible: :all
+    click_on "Theme: System"
+    assert_selector "html[data-theme='light']", visible: :all
+    click_on "Theme: Light"
+    assert_selector "html[data-theme='dark']", visible: :all
+
+    visit authors_path
+    assert_button "Theme: Dark"
+    assert_selector "html[data-theme='dark']", visible: :all
+  end
 end

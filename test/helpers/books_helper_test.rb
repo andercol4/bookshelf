@@ -5,8 +5,10 @@ class BooksHelperTest < ActionView::TestCase
 
   test "shows a placeholder when there is no cover" do
     label = "No cover for #{@book.title}"
-    expected = %(<div class="w-10 bg-stone-200" role="img" aria-label="#{label}"></div>)
-    assert_dom_equal expected, book_cover(@book, class: "w-10")
+    html = Nokogiri::HTML5.fragment(book_cover(@book, class: "w-10"))
+    assert_dom html, "div.w-10[role=img][aria-label=?]", label do
+      assert_dom "span", text: @book.title
+    end
   end
 
   test "shows the cover when its file is stored" do

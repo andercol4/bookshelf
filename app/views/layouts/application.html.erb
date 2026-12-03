@@ -9,6 +9,8 @@
   <%= stylesheet_link_tag "tailwind", "data-turbo-track": "reload" %>
   <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
   <%= javascript_importmap_tags %>
+  <%# Runs before first paint so a saved theme doesn't flash the OS one. %>
+  <script>document.documentElement.dataset.theme = localStorage.getItem("theme") || "system"</script>
 </head>
 
 <body class="min-h-dvh bg-stone-100">
@@ -34,9 +36,14 @@
         <%= render "layouts/import_form", class: "flex items-center gap-2 w-80" %>
         <%= link_to "Sign out", session_path, class: link_class, data: { turbo_method: :delete } %>
       </div>
+    <% end %>
 
+    <button type="button" data-controller="theme" data-action="theme#cycle"
+            class="<%= authenticated? ? "ml-auto md:ml-0" : "ml-auto" %> text-sm <%= link_class %>">Theme</button>
+
+    <% if authenticated? %>
       <dialog data-drawer-target="dialog" data-action="click->drawer#closeOnBackdrop" aria-label="Menu"
-              class="fixed inset-y-0 left-0 m-0 p-0 h-full max-h-none w-72 max-w-[85vw] bg-slate-200 shadow-xl backdrop:bg-slate-900/40
+              class="fixed inset-y-0 left-0 m-0 p-0 h-full max-h-none w-72 max-w-[85vw] bg-slate-200 shadow-xl backdrop:bg-black/40
                      -translate-x-full open:translate-x-0 starting:open:-translate-x-full
                      transition-[translate,display,overlay] transition-discrete duration-200 ease-out motion-reduce:transition-none">
         <div class="flex h-full flex-col gap-6 p-4">

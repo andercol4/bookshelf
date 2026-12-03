@@ -1,7 +1,5 @@
-<div class="min-h-screen bg-stone-100">
-  <%= turbo_frame_tag "BookList" do %>
-    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3 md:gap-6">
-      <%= render @books %>
-    </div>
-  <% end %>
-</div>
+<%= turbo_frame_tag "BookList" do %>
+  <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3 md:gap-6">
+    <%= render @books %>
+  </div>
+<% end %>

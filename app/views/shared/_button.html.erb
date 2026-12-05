@@ -1,6 +1,8 @@
-<%# The app's solid button, as a link. Locals: url, label; optional icon (inline SVG) and data attributes. %>
+<%# The app's button, as a link: indigo text on the page background, filling indigo on hover.
+    bg-white and text-stone-50 flip in dark mode. Locals: url, label; optional icon (inline SVG) and data attributes. %>
 <%= link_to url, data: local_assigns[:data],
-      class: "inline-flex items-center gap-1.5 py-1.5 px-3 rounded-md bg-indigo-600 text-sm font-semibold text-stone-50 hover:bg-indigo-700 " \
+      class: "inline-flex items-center gap-1.5 py-1.5 px-3 rounded-md bg-white text-sm font-semibold text-indigo-700 ring-1 ring-indigo-600 " \
+             "hover:bg-indigo-600 hover:text-stone-50 " \
              "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600" do %>
   <%= local_assigns[:icon] %><span><%= label %></span>
 <% end %>

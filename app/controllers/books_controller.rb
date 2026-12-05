@@ -27,7 +27,7 @@ class BooksController < ApplicationController
     end
 
     # Each checked format must have a file, matching what the card offers to download.
-    (Array(params[:formats]) & BooksHelper::FORMAT_ICON_PATHS.keys).each do |format|
+    (Array(params[:formats]) & BooksHelper::FORMAT_ICONS.keys).each do |format|
       with_file = BookCopy.where(book_format: format).joins(:file_attachment)
       @books = @books.where(id: with_file.select(:book_id))
     end

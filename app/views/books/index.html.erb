@@ -19,9 +19,7 @@
                     has-checked:bg-indigo-600 has-checked:text-stone-50 has-checked:ring-indigo-600
                     has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-indigo-600">
         <%= check_box_tag "formats[]", format, formats.include?(format), id: "format_#{format}", class: "sr-only" %>
-        <svg class="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <% BooksHelper::FORMAT_ICON_PATHS[format].each do |d| %><path d="<%= d %>" /><% end %>
-        </svg>
+        <%= format_icon(format) %>
         <%= label %>
       </label>
     <% end %>

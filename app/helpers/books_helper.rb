@@ -1,16 +1,15 @@
 module BooksHelper
-  # Lucide icons (ISC license), shared by the card's download rows and the format filter.
-  # rubocop:disable Layout/LineLength
-  FORMAT_ICON_PATHS = {
-    "ereader" => [
-      "M12 7v14",
-      "M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z",
-    ],
-    "audiobook" => [
-      "M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3",
-    ],
-  }.freeze
-  # rubocop:enable Layout/LineLength
+  # Lucide icons (ISC license) in app/assets/images/icons, keyed by book format.
+  FORMAT_ICONS = { "ereader" => "book-open", "audiobook" => "headphones" }.freeze
+
+  # Inlined rather than an <img> so the icon takes the surrounding text color.
+  # slashed adds a line through it for a missing format.
+  def format_icon(format, slashed: false)
+    svg = Rails.root.join("app/assets/images/icons/#{FORMAT_ICONS.fetch(format)}.svg").read
+    svg = svg.sub("<svg ", '<svg class="size-4 shrink-0" aria-hidden="true" ')
+    svg = svg.sub("</svg>", %(  <path d="m2 2 20 20" />\n</svg>)) if slashed
+    svg.html_safe # Our own asset file, not user input.
+  end
 
   # Falls back to a placeholder when there is no cover or its file is gone from storage.
   # shortcut: exist? is a file check on Disk but a request per cover on S3;

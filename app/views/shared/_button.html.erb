@@ -1,0 +1,6 @@
+<%# The app's solid button, as a link. Locals: url, label; optional icon (inline SVG) and data attributes. %>
+<%= link_to url, data: local_assigns[:data],
+      class: "inline-flex items-center gap-1.5 py-1.5 px-3 rounded-md bg-indigo-600 text-sm font-semibold text-stone-50 hover:bg-indigo-700 " \
+             "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600" do %>
+  <%= local_assigns[:icon] %><span><%= label %></span>
+<% end %>

@@ -14,7 +14,7 @@
     <div class="md:col-start-2 max-w-prose space-y-3 leading-relaxed text-gray-700"><%= simple_format(@book.description) %></div>
   <% end %>
 
-  <section aria-label="Files" class="md:col-start-2 self-start border-t border-gray-200 pt-2">
+  <section aria-label="Files" class="md:col-start-2 self-start border-t border-gray-200 pt-4">
     <%= render "format_icons", book: @book, manage: true %>
   </section>
 </article>

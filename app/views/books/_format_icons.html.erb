@@ -6,16 +6,16 @@
    } %>
 <% manage = local_assigns[:manage] %>
 <% admin = manage && policy(:admin).access? %>
-<div class="flex flex-col divide-y divide-gray-200">
+<div class="flex flex-col gap-2">
   <% icons.each do |format, (download_label, missing_label, add_label)| %>
     <% copy = book.book_copies.find { |c| c.book_format == format && c.file.attached? } %>
     <% icon = format_icon(format, slashed: !copy) %>
     <div class="flex items-center gap-4">
       <% if copy %>
-        <%= link_to rails_blob_path(copy.file, disposition: "attachment"), title: download_label, data: { turbo: false },
-                    class: "flex-1 flex items-center gap-1.5 px-2 py-1.5 text-sm text-indigo-700 hover:bg-indigo-600 hover:text-stone-50" do %>
-          <%= icon %><span><%= download_label %></span>
-        <% end %>
+        <div class="flex-1">
+          <%= render "shared/button", url: rails_blob_path(copy.file, disposition: "attachment"),
+                label: download_label, icon:, data: { turbo: false } %>
+        </div>
         <% if admin %>
           <%= render "books/file_upload_button", book:, copy:, label: "Replace",
                 class: "text-sm text-stone-600 hover:text-gray-900 hover:underline" %>
@@ -24,7 +24,7 @@
                 class: "text-sm text-red-600 hover:underline rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600" %>
         <% end %>
       <% else %>
-        <span class="flex-1 flex items-center gap-1.5 px-2 py-1.5 text-sm text-red-600" title="<%= missing_label %>">
+        <span class="flex-1 flex items-center gap-1.5 px-3 py-1.5 text-sm text-red-600" title="<%= missing_label %>">
           <%= icon %><span><%= missing_label %></span>
         </span>
         <% if manage %>

@@ -49,6 +49,23 @@ class NavigationTest < ApplicationSystemTestCase
     assert_selector "html[data-theme='light']", visible: :all
   end
 
+  test "narrow screens move the theme switch into the menu and keep both switches in sync" do
+    emulate_color_scheme "light"
+    page.current_window.resize_to(500, 900)
+    visit authors_path
+    within("header") { assert_no_selector "[role=switch]" }
+
+    find("[aria-label='Open menu']").click
+    within("dialog[open]") { click_on "Dark mode" }
+    assert_selector "html[data-theme='dark']", visible: :all
+    find("dialog[open]").send_keys(:escape)
+
+    # The top-bar switch (a direct child of header, unlike the drawer's)
+    # must reflect the drawer toggle.
+    page.current_window.resize_to(1400, 1400)
+    assert_selector "header > [role=switch][aria-checked=true]", text: "Dark mode"
+  end
+
   test "theme starts dark when the OS prefers dark" do
     emulate_color_scheme "dark"
     visit authors_path

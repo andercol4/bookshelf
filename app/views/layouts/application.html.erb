@@ -42,13 +42,8 @@
       </div>
     <% end %>
 
-    <button type="button" role="switch" aria-checked="false" data-controller="theme" data-action="theme#toggle"
-            class="<%= authenticated? ? "ml-auto md:ml-0" : "ml-auto" %> group flex items-center gap-2 text-sm <%= link_class %>">
-      Dark mode
-      <span class="flex h-5 w-9 items-center rounded-full bg-slate-500 group-aria-checked:bg-indigo-600 transition-colors motion-reduce:transition-none">
-        <span class="size-4 translate-x-0.5 rounded-full bg-white shadow transition-transform group-aria-checked:translate-x-4.5 motion-reduce:transition-none"></span>
-      </span>
-    </button>
+    <%# Signed in, phones get the switch in the drawer instead; signed out there's no drawer, so it stays here. %>
+    <%= render "layouts/theme_toggle", class: "#{authenticated? ? "hidden md:flex" : "ml-auto"} text-sm #{link_class}" %>
 
     <% if authenticated? %>
       <dialog data-drawer-target="dialog" data-action="click->drawer#closeOnBackdrop" aria-label="Menu"
@@ -71,12 +66,15 @@
             <%= link_to "Authors", authors_path, class: "px-4 py-3 #{link_class}" %>
           </nav>
 
+          <div class="flex flex-col items-start gap-4 px-4">
+            <%= render "layouts/theme_toggle", class: "text-lg #{link_class}" %>
+            <%= link_to "Sign out", session_path, class: "text-lg #{link_class}", data: { turbo_method: :delete } %>
+          </div>
+
           <div>
             <h2 class="text-sm font-medium text-stone-700 mb-2">Import book</h2>
             <%= render "layouts/import_form", class: "flex flex-col gap-3" %>
           </div>
-
-          <%= link_to "Sign out", session_path, class: "mt-auto text-lg #{link_class}", data: { turbo_method: :delete } %>
         </div>
       </dialog>
     <% end %>

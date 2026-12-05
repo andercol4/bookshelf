@@ -1,0 +1,8 @@
+<button type="button" role="switch" aria-checked="false" data-controller="theme"
+        data-action="theme#toggle theme:changed@window->theme#render"
+        class="group flex items-center gap-2 <%= local_assigns[:class] %>">
+  Dark mode
+  <span class="flex h-5 w-9 items-center rounded-full bg-slate-500 group-aria-checked:bg-indigo-600 transition-colors motion-reduce:transition-none">
+    <span class="size-4 translate-x-0.5 rounded-full bg-white shadow transition-transform group-aria-checked:translate-x-4.5 motion-reduce:transition-none"></span>
+  </span>
+</button>

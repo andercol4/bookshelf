@@ -9,16 +9,30 @@ class BookFilesTest < ApplicationSystemTestCase
     assert_no_current_path new_session_path
   end
 
-  test "picking a file under Add epub uploads it straight away, then an admin deletes it" do
+  test "Add epub opens the import form in a modal; uploading adds the file; admin deletes it" do
     visit book_path(books(:two))
 
-    attach_file "Add epub", file_fixture("sample.epub"), make_visible: true
+    click_on "Add epub"
+    within "dialog[open]" do
+      assert_text "Add epub"
+      attach_file file_fixture("sample.epub") # the modal's only file field
+      click_on "Upload"
+    end
+
     assert_text "File added."
+    assert_no_selector "dialog"
     assert_link "Download Book"
-    take_screenshot if ENV["SHOTS"]
 
     accept_confirm { click_on "Delete" }
     assert_text "File deleted."
     assert_text "No epub"
+  end
+
+  test "cancel closes the upload modal" do
+    visit book_path(books(:two))
+
+    click_on "Add audiobook"
+    within("dialog[open]") { click_on "Cancel" }
+    assert_no_selector "dialog"
   end
 end

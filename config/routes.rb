@@ -11,7 +11,7 @@ Rails.application.routes.draw do
       post :import
     end
     resources :book_series_positions, only: [:new, :create, :edit, :update, :destroy]
-    resources :book_copies, only: [:create, :update, :destroy]
+    resources :book_copies, only: [:new, :create, :edit, :update, :destroy]
   end
   resources :authors
   resources :series

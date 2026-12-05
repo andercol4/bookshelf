@@ -1,9 +1,0 @@
-<%# A button that opens the file picker for copy's format and uploads the chosen file straight away:
-    adds the copy when it's new, replaces its file otherwise. The picker only offers that format's file types.
-    Locals: book, copy, label; optional icon and color, passed to shared/button. %>
-<%= form_with model: [book, copy], class: "contents" do |f| %>
-  <%= f.hidden_field :book_format if copy.new_record? %>
-  <%= render "shared/button", label:, icon: local_assigns[:icon], color: local_assigns.fetch(:color, :indigo),
-        file_field: f.file_field(:file, id: nil, class: "sr-only", onchange: "this.form.requestSubmit()",
-                                        accept: BookCopy::FILE_EXTENSIONS.fetch(copy.book_format).map { |ext| ".#{ext}" }.join(",")) %>
-<% end %>

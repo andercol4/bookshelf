@@ -1,0 +1,18 @@
+<%# The import form in a modal, for adding or replacing one format's file on @book.
+    _top: the result redirects back to the whole book page, not just this frame. %>
+<%= turbo_frame_tag "modal" do %>
+  <dialog data-controller="modal" data-action="close->modal#closed" aria-labelledby="modal_title"
+          class="m-auto w-full max-w-md rounded-lg bg-white p-6 shadow-xl backdrop:bg-black/50">
+    <h2 id="modal_title" class="mb-1 text-lg font-medium text-gray-900"><%= title %></h2>
+    <p class="mb-4 text-sm text-gray-500"><%= @book.title %></p>
+
+    <%= render "layouts/import_form", url:, method:, submit: "Upload", data: { turbo_frame: "_top" },
+          accept: BookCopy::FILE_EXTENSIONS.fetch(@format).map { |ext| ".#{ext}" }.join(","),
+          class: "flex flex-col items-start gap-3" %>
+    <p class="mt-3 text-xs text-gray-500">Authors and cover are read from the file.</p>
+
+    <div class="mt-4 flex justify-end">
+      <button type="button" data-action="modal#close" class="rounded-md px-3 py-2 text-gray-700 hover:bg-gray-100">Cancel</button>
+    </div>
+  </dialog>
+<% end %>

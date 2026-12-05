@@ -1,15 +1,20 @@
 class EpubImportService
-  def self.call(file)
-    new(file).call
+  # The copy this import built; check persisted? to see whether it saved.
+  attr_reader :book_copy
+
+  # book: the book to add the file to; otherwise the one with the file's title, or a new one.
+  def self.call(file, book: nil)
+    new(file, book:).call
   end
 
-  def initialize(file)
+  def initialize(file, book: nil)
     @file = file
+    @book = book
   end
 
   def call
     epub = EPUB::Parser.parse(file.path)
-    book = Book.find_or_initialize_by(title: epub.metadata.title)
+    book = @book || Book.find_or_initialize_by(title: epub.metadata.title)
     book.isbn ||= isbn_from(epub)
 
     authors = epub.metadata.creators.map(&:content)
@@ -28,7 +33,7 @@ class EpubImportService
       )
     end
 
-    book_copy = book.book_copies.build(book_format: :ereader)
+    @book_copy = book.book_copies.build(book_format: :ereader)
     book_copy.file.attach(io: File.open(file.path), filename: file.original_filename)
     book.save
     book_copy.save

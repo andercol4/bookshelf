@@ -2,6 +2,11 @@ module BooksHelper
   # Icon file names (see ApplicationHelper#icon), keyed by book format.
   FORMAT_ICONS = { "ereader" => "book-open", "audiobook" => "headphones" }.freeze
 
+  # What people call each format's file.
+  def format_name(format)
+    { "ereader" => "epub", "audiobook" => "audiobook" }.fetch(format)
+  end
+
   # slashed adds a line through it for a missing format.
   def format_icon(format, slashed: false)
     svg = icon(FORMAT_ICONS.fetch(format))

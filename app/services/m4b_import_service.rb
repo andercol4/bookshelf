@@ -6,12 +6,17 @@ class M4bImportService
     TagLib::MP4::CoverArt::GIF => ["gif", "image/gif"],
   }.freeze
 
-  def self.call(file)
-    new(file).call
+  # The copy this import built; check persisted? to see whether it saved.
+  attr_reader :book_copy
+
+  # book: the book to add the file to; otherwise the one with the file's title, or a new one.
+  def self.call(file, book: nil)
+    new(file, book:).call
   end
 
-  def initialize(file)
+  def initialize(file, book: nil)
     @file = file
+    @book = book
   end
 
   def call
@@ -20,7 +25,7 @@ class M4bImportService
     # m4b is an MP4 audio container, so read its metadata with TagLib's MP4 reader.
     TagLib::MP4::File.open(file.path) do |m4b|
       tag = m4b.tag
-      book = Book.find_or_initialize_by(title: tag.title)
+      book = @book || Book.find_or_initialize_by(title: tag.title)
 
       # Prefer the artist tag for the author, falling back to the album artist
       # (aART) tag when artist is blank.
@@ -42,7 +47,7 @@ class M4bImportService
       end
     end
 
-    book_copy = book.book_copies.build(book_format: :audiobook)
+    @book_copy = book.book_copies.build(book_format: :audiobook)
     book_copy.file.attach(file)
     book.save
     book_copy.save

@@ -31,6 +31,34 @@ class BooksControllerTest < ActionDispatch::IntegrationTest
     assert_select "span.text-red-600", text: "No audiobook", count: 1
   end
 
+  test "index searches titles by default and authors when asked" do
+    books(:one).update!(title: "The Hobbit")
+    authors(:one).update!(first_name: "J.R.R.", last_name: "Tolkien")
+
+    get books_path(q: "hobb")
+    assert_select "a[href=?]", book_path(books(:one))
+    assert_select "a[href=?]", book_path(books(:two)), count: 0
+
+    get books_path(q: "r. tolk", by: "author")
+    assert_select "a[href=?]", book_path(books(:one))
+    assert_select "a[href=?]", book_path(books(:two)), count: 0
+    assert_select "h3", text: "J.R.R. Tolkien"
+  end
+
+  test "index filters to books with a file in every checked format" do
+    # :one has an ereader and an audiobook copy; only the ereader gets a file.
+    books(:one).book_copies.find_by(book_format: :ereader).file.attach(io: StringIO.new("x"),
+                                                                       filename: "b.epub")
+
+    get books_path(formats: ["ereader"])
+    assert_select "a[href=?]", book_path(books(:one))
+    assert_select "a[href=?]", book_path(books(:two)), count: 0
+
+    get books_path(formats: ["ereader", "audiobook"])
+    assert_select "a[href=?]", book_path(books(:one)), count: 0
+    assert_select "p", text: "No books match these filters."
+  end
+
   test "import with an epub file fills title, author and cover image from metadata" do
     file = fixture_file_upload("sample.epub", "application/epub+zip")
 

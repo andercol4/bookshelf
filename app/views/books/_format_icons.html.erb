@@ -1,7 +1,7 @@
-<%# Icons from Lucide (ISC license). An available format is a download button; a missing one is red with a slash through it. %>
+<%# An available format is a download button; a missing one is red with a slash through it. %>
 <% icons = {
-     "ereader" => ["Download Book", "No epub", ["M12 7v14", "M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"]],
-     "audiobook" => ["Download Audio", "No audiobook", ["M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"]],
+     "ereader" => ["Download Book", "No epub", BooksHelper::FORMAT_ICON_PATHS["ereader"]],
+     "audiobook" => ["Download Audio", "No audiobook", BooksHelper::FORMAT_ICON_PATHS["audiobook"]],
    } %>
 <div class="flex flex-col divide-y divide-gray-200">
   <% icons.each do |format, (download_label, missing_label, paths)| %>

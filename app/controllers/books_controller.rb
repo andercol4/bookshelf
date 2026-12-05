@@ -12,6 +12,25 @@ class BooksController < ApplicationController
     @books = Book.includes(
       :authors, :cover_image_attachment, book_copies: { file_attachment: :blob }
     )
+
+    if (query = params[:q].to_s.strip).present?
+      term = "%#{Book.sanitize_sql_like(query)}%"
+      @books =
+        if params[:by] == "author"
+          # A subquery, so the preloaded authors list stays complete.
+          by_author = Book.joins(:authors).
+            where("CONCAT_WS(' ', authors.first_name, authors.last_name) ILIKE ?", term)
+          @books.where(id: by_author.select(:id))
+        else
+          @books.where("books.title ILIKE ?", term)
+        end
+    end
+
+    # Each checked format must have a file, matching what the card offers to download.
+    (Array(params[:formats]) & BooksHelper::FORMAT_ICON_PATHS.keys).each do |format|
+      with_file = BookCopy.where(book_format: format).joins(:file_attachment)
+      @books = @books.where(id: with_file.select(:book_id))
+    end
   end
 
   def show

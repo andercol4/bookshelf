@@ -1,5 +1,38 @@
+<%# The form swaps only the BookList frame and pushes the URL, so the cursor stays put and the filters survive reload and Back. %>
+<% formats = Array(params[:formats]) %>
+<% filtering = params[:q].present? || formats.any? %>
+<% control = "rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600" %>
+<%= form_with url: books_path, method: :get, data: { turbo_frame: "BookList", turbo_action: "advance" },
+      class: "p-4 flex flex-col gap-4 md:flex-row md:flex-wrap md:items-end bg-white rounded-lg shadow-md" do %>
+  <div class="flex flex-1 min-w-0 md:min-w-80 rounded-md ring-1 ring-stone-300 focus-within:ring-2 focus-within:ring-indigo-600">
+    <%= select_tag :by, options_for_select([["Title", "title"], ["Author", "author"]], params[:by]),
+          aria: { label: "Search by" },
+          class: "shrink-0 py-2 pl-3 pr-8 rounded-l-md bg-stone-100 text-sm font-medium text-stone-700 border-r border-stone-300 focus:outline-none" %>
+    <%= search_field_tag :q, params[:q], aria: { label: "Search" }, placeholder: "Search books",
+          class: "min-w-0 flex-1 py-2 px-3 rounded-r-md bg-transparent text-sm text-gray-900 placeholder:text-stone-400 focus:outline-none" %>
+  </div>
+
+  <fieldset class="flex items-center gap-2">
+    <legend class="float-left mr-1 text-sm text-stone-600">Availability</legend>
+    <% { "ereader" => "Epub", "audiobook" => "Audiobook" }.each do |format, label| %>
+      <label class="flex items-center gap-1.5 py-1.5 px-3 rounded-full cursor-pointer text-sm ring-1 ring-stone-300 text-stone-700 hover:bg-stone-50
+                    has-checked:bg-indigo-600 has-checked:text-stone-50 has-checked:ring-indigo-600
+                    has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-indigo-600">
+        <%= check_box_tag "formats[]", format, formats.include?(format), id: "format_#{format}", class: "sr-only" %>
+        <%= format_icon(format) %>
+        <%= label %>
+      </label>
+    <% end %>
+  </fieldset>
+
+  <div class="flex items-center gap-4">
+    <button class="bg-indigo-600 text-stone-50 text-sm font-semibold py-2 px-4 hover:bg-indigo-700 <%= control %>">Apply filters</button>
+    <%= link_to "Clear", books_path, class: "text-sm text-stone-600 hover:text-gray-900 hover:underline #{control}" %>
+  </div>
+<% end %>
+
 <%= turbo_frame_tag "BookList" do %>
   <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3 md:gap-6">
-    <%= render @books %>
+    <%= render(@books) || (tag.p("No books match these filters.", class: "col-span-full mt-6 text-stone-600") if filtering) %>
   </div>
 <% end %>

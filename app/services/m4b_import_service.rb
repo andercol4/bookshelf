@@ -36,8 +36,9 @@ class M4bImportService
         book.authors << author unless book.authors.include?(author)
       end
 
+      # Never replace a cover the book already has.
       cover = tag.item_map["covr"]&.to_cover_art_list&.first
-      if cover
+      if cover && !book.cover_image.attached?
         extension, content_type = COVER_ART_FORMATS.fetch(cover.format, ["jpg", "image/jpeg"])
         book.cover_image.attach(
           io: StringIO.new(cover.data),

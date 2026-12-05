@@ -21,6 +21,16 @@ class M4bImportServiceTest < ActiveSupport::TestCase
     assert copy.file.attached?
   end
 
+  test "into a given book: adds the copy there and keeps an existing cover" do
+    book = books(:two)
+    book.cover_image.attach(io: StringIO.new("old"), filename: "old.png", content_type: "image/png")
+
+    M4bImportService.call(fixture_file_upload("sample.m4b", "audio/x-m4b"), book:)
+
+    assert_equal "old.png", book.reload.cover_image.filename.to_s
+    assert book.book_copies.last.audiobook?
+  end
+
   test "falls back to the album artist when artist is blank" do
     file = fixture_file_upload("sample_album_artist.m4b", "audio/x-m4b")
 

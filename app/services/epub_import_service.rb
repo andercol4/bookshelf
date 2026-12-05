@@ -24,8 +24,9 @@ class EpubImportService
       book.authors << author unless book.authors.include?(author)
     end
 
+    # Never replace a cover the book already has.
     cover_image = epub.cover_image
-    if cover_image
+    if cover_image && !book.cover_image.attached?
       book.cover_image.attach(
         io: StringIO.new(cover_image.read),
         filename: File.basename(cover_image.href.to_s),

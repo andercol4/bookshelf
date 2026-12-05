@@ -16,7 +16,7 @@ class BooksControllerTest < ActionDispatch::IntegrationTest
   test "index shows a download button per format with a file, and a red placeholder when missing" do
     # Fixture book :one has an ereader and an audiobook copy; :two has none.
     books(:one).book_copies.each do |copy|
-      copy.file.attach(io: StringIO.new("x"), filename: "#{copy.book_format}.bin")
+      copy.file.attach(io: StringIO.new("x"), filename: copy.ereader? ? "b.epub" : "b.m4b")
     end
 
     get books_path

@@ -12,7 +12,7 @@ class BookSeriesPositionsTest < ApplicationSystemTestCase
   test "adding a book to a series and changing its position in a modal" do
     visit book_path(books(:one))
 
-    click_on "Add to series"
+    click_on "+ Series"
     within "dialog[open]" do
       fill_in "Series", with: "Earthsea"
       fill_in "Position in series", with: "2.5"
@@ -44,11 +44,11 @@ class BookSeriesPositionsTest < ApplicationSystemTestCase
   test "cancel closes the modal and it can be reopened" do
     visit book_path(books(:one))
 
-    click_on "Add to series"
+    click_on "+ Series"
     within("dialog[open]") { click_on "Cancel" }
     assert_no_selector "dialog"
 
-    click_on "Add to series"
+    click_on "+ Series"
     assert_selector "dialog[open]"
   end
 end

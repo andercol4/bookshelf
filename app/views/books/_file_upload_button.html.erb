@@ -1,0 +1,10 @@
+<%# A button that opens the file picker for copy's format and uploads the chosen file straight away:
+    adds the copy when it's new, replaces its file otherwise. The picker only offers that format's file types. %>
+<%= form_with model: [book, copy], class: "contents" do |f| %>
+  <%= f.hidden_field :book_format if copy.new_record? %>
+  <label class="cursor-pointer has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-indigo-600 <%= local_assigns[:class] %>">
+    <%= f.file_field :file, id: nil, class: "sr-only", onchange: "this.form.requestSubmit()",
+          accept: BookCopy::FILE_EXTENSIONS.fetch(copy.book_format).map { |ext| ".#{ext}" }.join(",") %>
+    <%= label %>
+  </label>
+<% end %>

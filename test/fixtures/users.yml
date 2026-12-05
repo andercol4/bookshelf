@@ -4,3 +4,7 @@ one:
   email_address: one@example.com
   password_digest: <%= password_digest %>
   admin: true
+
+reader:
+  email_address: reader@example.com
+  password_digest: <%= password_digest %>

@@ -17,19 +17,16 @@
                 label: download_label, icon:, data: { turbo: false } %>
         </div>
         <% if admin %>
-          <%= render "books/file_upload_button", book:, copy:, label: "Replace",
-                class: "text-sm text-stone-600 hover:text-gray-900 hover:underline" %>
-          <%= button_to "Delete", book_book_copy_path(book, copy), method: :delete,
-                form: { data: { turbo_confirm: "Delete the #{format == "ereader" ? "epub" : "audiobook"} file for #{book.title}?" } },
-                class: "text-sm text-red-600 hover:underline rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600" %>
+          <%= render "books/file_upload_button", book:, copy:, label: "Replace", icon: icon("refresh-cw"), color: :stone %>
+          <%= render "shared/button", url: book_book_copy_path(book, copy), method: :delete, label: "Delete", icon: icon("x"), color: :red,
+                form: { data: { turbo_confirm: "Delete the #{format == "ereader" ? "epub" : "audiobook"} file for #{book.title}?" } } %>
         <% end %>
       <% else %>
         <span class="flex-1 flex items-center gap-1.5 px-3 py-1.5 text-sm text-red-600" title="<%= missing_label %>">
           <%= icon %><span><%= missing_label %></span>
         </span>
         <% if manage %>
-          <%= render "books/file_upload_button", book:, copy: BookCopy.new(book_format: format), label: add_label,
-                class: "rounded-md py-1 px-3 text-sm font-semibold bg-indigo-50 text-indigo-700 hover:bg-indigo-100" %>
+          <%= render "books/file_upload_button", book:, copy: BookCopy.new(book_format: format), label: add_label %>
         <% end %>
       <% end %>
     </div>

@@ -17,7 +17,8 @@ class BookCopiesController < ApplicationController
   def edit
   end
 
-  # The old copy is deleted only once the new file has saved.
+  # The old copy goes first so the new one passes the one-per-format check;
+  # import rolls that back if the new file doesn't save.
   def update
     import("replaced") { @copy.destroy! }
   end
@@ -41,10 +42,14 @@ class BookCopiesController < ApplicationController
 
     service_class = BooksController::IMPORT_SERVICES_BY_EXTENSION.fetch(extension)
     service = service_class.new(file, book: @book)
-    service.call
-    copy = service.book_copy
-    if copy.persisted?
+    copy = nil
+    BookCopy.transaction do
       yield if block_given?
+      service.call
+      copy = service.book_copy
+      raise ActiveRecord::Rollback unless copy.persisted?
+    end
+    if copy.persisted?
       redirect_to @book, status: :see_other, notice: "File #{done}."
     else
       redirect_to @book, status: :see_other, alert: copy.errors.full_messages.to_sentence

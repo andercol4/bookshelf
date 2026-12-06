@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_02_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_06_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -63,6 +63,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_120000) do
     t.bigint "book_id", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.index ["book_id", "book_format"], name: "index_book_copies_one_digital_format_per_book", unique: true, where: "(book_format = ANY (ARRAY[0, 1]))"
     t.index ["book_id"], name: "index_book_copies_on_book_id"
   end
 

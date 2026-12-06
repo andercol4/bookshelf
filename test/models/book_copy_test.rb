@@ -11,7 +11,14 @@
 require "test_helper"
 
 class BookCopyTest < ActiveSupport::TestCase
-  # test "the truth" do
-  #   assert true
-  # end
+  test "a book holds one epub and one audiobook, but any number of physical copies" do
+    book = books(:one) # fixtures give it an ereader and an audiobook copy
+
+    %i(ereader audiobook).each do |format|
+      copy = book.book_copies.new(book_format: format)
+      assert_not copy.valid?
+      assert_includes copy.errors[:book_format], "already has a file for this book"
+    end
+    2.times { book.book_copies.create!(book_format: :physical) }
+  end
 end

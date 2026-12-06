@@ -20,6 +20,10 @@ class BookCopy < ApplicationRecord
   has_one_attached :file
 
   validate :file_attached?, if: :digital_copy?
+  # One epub and one audiobook per book; physical copies are unlimited (db index backs this).
+  validates :book_format,
+            if: -> { ereader? || audiobook? },
+            uniqueness: { scope: :book_id, message: "already has a file for this book" }
 
   def file_attached?
     errors.add(:file, 'needs to be attached') if !file.attached?

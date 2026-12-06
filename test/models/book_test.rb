@@ -18,4 +18,13 @@ class BookTest < ActiveSupport::TestCase
     assert_not book.save
     assert_includes book.errors.full_messages, "Authors is too short (minimum is 1)"
   end
+
+  test "a book can't be saved with two unsaved epubs" do
+    book = books(:two)
+    book.assign_attributes(book_copies_attributes: [{ book_format: "ereader" }] * 2)
+
+    assert_not book.save
+    assert_includes book.errors.full_messages,
+                    "Book copies can only include one epub and one audiobook"
+  end
 end

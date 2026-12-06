@@ -36,7 +36,8 @@ someone's role or cut off access. This adds one admin-only screen for that.
   generic "Try another email address or password." message.
   `start_new_session_for` stamps `last_signed_in_at` (covers sign-in and invite
   acceptance). Session lookup also ignores sessions of revoked users, as a belt
-  for any session created between check and revoke.
+  for any session created between check and revoke. Any signed-in request also
+  refreshes `last_signed_in_at`, at most once a minute (added after review).
 - **Screen:** `Admin::UsersController < AdminController` (existing admin gate),
   routes `namespace :admin { resources :users, only: [:index, :update] }`.
   Index lists email, Admin badge, status (Active / Revoked on <date>), last

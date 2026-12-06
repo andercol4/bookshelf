@@ -53,6 +53,23 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "any signed-in request updates last_signed_in_at" do
+    sign_in_as(@user)
+    freeze_time do
+      get books_path
+      assert_equal Time.current, @user.reload.last_signed_in_at
+    end
+  end
+
+  test "requests within a minute of the last stamp don't rewrite it" do
+    sign_in_as(@user)
+    @user.update_column(:last_signed_in_at, 30.seconds.ago)
+
+    assert_no_changes -> { @user.reload.last_signed_in_at } do
+      get books_path
+    end
+  end
+
   test "a revoked user's existing cookie stops working" do
     sign_in_as(@user)
     @user.update_column(:revoked_at, Time.current) # skip revoke! so the session row survives

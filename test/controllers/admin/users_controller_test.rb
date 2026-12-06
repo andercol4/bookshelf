@@ -13,6 +13,7 @@ class Admin::UsersControllerTest < ActionDispatch::IntegrationTest
 
   test "index lists users with last sign-in and status" do
     users(:reader).update!(last_signed_in_at: 3.days.ago, revoked_at: Time.zone.local(2026, 12, 2))
+    User.create!(email_address: "new@example.com", password: "password")
     sign_in_as users(:one)
     get admin_users_path
 
@@ -20,7 +21,7 @@ class Admin::UsersControllerTest < ActionDispatch::IntegrationTest
     assert_select "td", text: users(:reader).email_address
     assert_select "td", text: /Revoked on Dec 2, 2026/
     assert_select "td", text: "3 days ago"
-    assert_select "td", text: "Never" # one@ — sign_in_as creates a session without stamping
+    assert_select "td", text: "Never" # new@ has never signed in
   end
 
   test "promote and demote" do

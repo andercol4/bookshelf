@@ -29,7 +29,17 @@ module Authentication
   def find_session_by_cookie
     return unless cookies.signed[:session_id]
 
-    Session.joins(:user).where(users: { revoked_at: nil }).find_by(id: cookies.signed[:session_id])
+    Session.joins(:user).where(users: { revoked_at: nil }).find_by(id: cookies.signed[:session_id])&.
+      tap do |session|
+      mark_active(session.user)
+    end
+  end
+
+  def mark_active(user)
+    # At most one write a minute, so ordinary page loads don't each hit the database.
+    return if user.last_signed_in_at&.after?(1.minute.ago)
+
+    user.update_column(:last_signed_in_at, Time.current)
   end
 
   def request_authentication

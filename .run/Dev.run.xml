@@ -1,0 +1,7 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="Dev" type="CompoundRunConfigurationType">
+    <toRun name="Rails server" type="RailsRunConfigurationType" />
+    <toRun name="Tailwind watch" type="RakeRunConfigurationType" />
+    <method v="2" />
+  </configuration>
+</component>

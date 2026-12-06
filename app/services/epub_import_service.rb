@@ -14,13 +14,12 @@ class EpubImportService
 
   def call
     epub = EPUB::Parser.parse(file.path)
-    book = @book || Book.find_or_initialize_by(title: epub.metadata.title)
-    book.isbn ||= isbn_from(epub)
+    isbn = isbn_from(epub)
+    book = @book || Book.for_import(title: epub.metadata.title, isbn:)
+    book.isbn ||= isbn
 
-    authors = epub.metadata.creators.map(&:content)
-    authors.each do |author|
-      first_name, last_name = author.split(' ')
-      author = Author.find_or_create_by(first_name:, last_name:)
+    epub.metadata.creators.each do |creator|
+      author = Author.find_or_create_by_name(creator.content)
       book.authors << author unless book.authors.include?(author)
     end
 

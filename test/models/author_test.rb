@@ -11,7 +11,10 @@
 require "test_helper"
 
 class AuthorTest < ActiveSupport::TestCase
-  # test "the truth" do
-  #   assert true
-  # end
+  test "find_or_create_by_name keeps every word after the first as the last name" do
+    author = Author.find_or_create_by_name("Ursula K. Le Guin")
+
+    assert_equal ["Ursula", "K. Le Guin"], [author.first_name, author.last_name]
+    assert_equal author, Author.find_or_create_by_name("  Ursula  K. Le   Guin ")
+  end
 end

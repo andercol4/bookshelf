@@ -25,14 +25,13 @@ class M4bImportService
     # m4b is an MP4 audio container, so read its metadata with TagLib's MP4 reader.
     TagLib::MP4::File.open(file.path) do |m4b|
       tag = m4b.tag
-      book = @book || Book.find_or_initialize_by(title: tag.title)
+      book = @book || Book.for_import(title: tag.title)
 
       # Prefer the artist tag for the author, falling back to the album artist
       # (aART) tag when artist is blank.
       author_name = tag.artist.presence || tag.item_map["aART"]&.to_string_list&.first
       if author_name.present?
-        first_name, last_name = author_name.split(' ', 2)
-        author = Author.find_or_create_by(first_name:, last_name:)
+        author = Author.find_or_create_by_name(author_name)
         book.authors << author unless book.authors.include?(author)
       end
 

@@ -128,6 +128,17 @@ class BooksControllerTest < ActionDispatch::IntegrationTest
     assert_equal "audiobook", book.book_copies.first.book_format
   end
 
+  test "import of a format the book already has keeps the old file and says so" do
+    upload = -> { fixture_file_upload("sample.epub", "application/epub+zip") }
+    post import_books_path, params: { file: upload.call }, as: :turbo_stream
+
+    assert_no_difference ["Book.count", "BookCopy.count"] do
+      post import_books_path, params: { file: upload.call }, as: :turbo_stream
+    end
+
+    assert_includes response.body, "already has a file for this book"
+  end
+
   test "import with an unsupported file type does not create a book" do
     file = fixture_file_upload("sample.txt", "text/plain")
 

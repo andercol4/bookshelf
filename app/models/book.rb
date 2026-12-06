@@ -31,6 +31,11 @@ class Book < ApplicationRecord
   # BookCopy's uniqueness check can't see unsaved siblings, e.g. two epubs from the nested form.
   validate :one_copy_per_digital_format
 
+  # The book an imported file belongs to: same ISBN, else same title. A blank title matches nothing.
+  def self.for_import(title:, isbn: nil)
+    (isbn && find_by(isbn:)) || (title.present? && find_by(title:)) || new(title:)
+  end
+
   def one_copy_per_digital_format
     formats = book_copies.reject(&:marked_for_destruction?).map(&:book_format)
     digital = formats.select { |f| f.in?(%w(ereader audiobook)) }

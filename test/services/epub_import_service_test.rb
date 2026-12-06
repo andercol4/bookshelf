@@ -37,6 +37,29 @@ class EpubImportServiceTest < ActiveSupport::TestCase
     assert_equal 2, book.book_copies.count
   end
 
+  test "uploading the same epub twice adds nothing the second time" do
+    first = EpubImportService.call(fixture_file_upload("sample.epub", "application/epub+zip"))
+
+    counts = ["Book.count", "Author.count", "BookAuthor.count", "BookCopy.count"]
+    second = assert_no_difference counts do
+      EpubImportService.call(fixture_file_upload("sample.epub", "application/epub+zip"))
+    end
+
+    assert_equal first, second
+    assert_not second.book_copies.last.persisted?
+  end
+
+  test "reuses the book with the EPUB's ISBN even when its title was changed" do
+    existing = Book.create!(title: "LOTR 1", isbn: "9780261102354", authors: [authors(:one)])
+
+    book = assert_no_difference -> { Book.count } do
+      EpubImportService.call(fixture_file_upload("sample_isbn.epub", "application/epub+zip"))
+    end
+
+    assert_equal existing, book
+    assert_equal "LOTR 1", book.reload.title
+  end
+
   test "stores the ISBN from the EPUB's identifiers" do
     book = EpubImportService.call(fixture_file_upload("sample_isbn.epub", "application/epub+zip"))
 

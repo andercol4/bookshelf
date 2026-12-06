@@ -7,8 +7,7 @@ class Admin::UsersController < AdminController
     user = User.find(params[:id])
     # Never touching your own row also guarantees at least one admin remains.
     if user == Current.user
-      return redirect_to admin_users_path,
-alert: "You can't change your own account."
+      return redirect_to admin_users_path, alert: "You can't change your own account."
     end
 
     case params[:change]

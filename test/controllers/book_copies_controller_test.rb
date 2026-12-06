@@ -58,6 +58,18 @@ class BookCopiesControllerTest < ActionDispatch::IntegrationTest
     assert_equal "File must be .epub", flash.alert
   end
 
+  test "adding a second epub to a book is rejected" do
+    attach_epub
+    sign_in_as users(:reader)
+
+    assert_no_difference -> { BookCopy.count } do
+      post book_book_copies_path(@book, book_format: "ereader"),
+           params: { file: fixture_file_upload("sample_isbn.epub") }
+    end
+
+    assert_equal "Book format already has a file for this book", flash.alert
+  end
+
   test "Replace and Delete show for admins only" do
     copy = attach_epub
 

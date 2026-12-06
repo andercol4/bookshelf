@@ -28,6 +28,16 @@ class Book < ApplicationRecord
 
   accepts_nested_attributes_for :book_copies, reject_if: :all_blank, allow_destroy: true
   validates :authors, :length => { :minimum => 1, message: "is too short (minimum is 1)" }
+  # BookCopy's uniqueness check can't see unsaved siblings, e.g. two epubs from the nested form.
+  validate :one_copy_per_digital_format
+
+  def one_copy_per_digital_format
+    formats = book_copies.reject(&:marked_for_destruction?).map(&:book_format)
+    digital = formats.select { |f| f.in?(%w(ereader audiobook)) }
+    return if digital.uniq.size == digital.size
+
+    errors.add(:book_copies, "can only include one epub and one audiobook")
+  end
 
   def epub_copy
     book_copies.find do |copy|

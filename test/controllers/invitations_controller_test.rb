@@ -84,6 +84,7 @@ class InvitationsControllerTest < ActionDispatch::IntegrationTest
     end
     assert_redirected_to root_path
     assert_not_nil invitation.reload.accepted_at
+    assert_not_nil User.find_by(email_address: invitation.email_address).last_signed_in_at
   end
 
   test "PATCH /invitations/:token with mismatched passwords re-renders form" do

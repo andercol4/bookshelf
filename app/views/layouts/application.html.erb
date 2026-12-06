@@ -36,6 +36,7 @@
         <%= link_to "Books", books_path, class: link_class %>
         <%= link_to "Authors", authors_path, class: link_class %>
         <%= link_to "Invite", new_invitation_path, class: link_class if policy(Invitation).new? %>
+        <%= link_to "Users", admin_users_path, class: link_class if policy(:admin).access? %>
       </nav>
       <div class="hidden md:flex items-center gap-6 ml-auto">
         <%= render "layouts/import_form", class: "flex items-center gap-2 w-80" %>
@@ -66,6 +67,7 @@
             <%= link_to "Books", books_path, class: "px-4 py-3 #{link_class}" %>
             <%= link_to "Authors", authors_path, class: "px-4 py-3 #{link_class}" %>
             <%= link_to "Invite", new_invitation_path, class: "px-4 py-3 #{link_class}" if policy(Invitation).new? %>
+            <%= link_to "Users", admin_users_path, class: "px-4 py-3 #{link_class}" if policy(:admin).access? %>
           </nav>
 
           <div class="flex flex-col items-start gap-4 px-4">

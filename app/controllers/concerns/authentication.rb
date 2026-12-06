@@ -27,7 +27,19 @@ module Authentication
   end
 
   def find_session_by_cookie
-    Session.find_by(id: cookies.signed[:session_id]) if cookies.signed[:session_id]
+    return unless cookies.signed[:session_id]
+
+    session = Session.joins(:user).where(users: { revoked_at: nil }).
+      find_by(id: cookies.signed[:session_id])
+    mark_active(session.user) if session
+    session
+  end
+
+  def mark_active(user)
+    # At most one write a minute, so ordinary page loads don't each hit the database.
+    return if user.last_signed_in_at&.after?(1.minute.ago)
+
+    user.update_column(:last_signed_in_at, Time.current)
   end
 
   def request_authentication
@@ -40,6 +52,7 @@ module Authentication
   end
 
   def start_new_session_for(user)
+    user.touch(:last_signed_in_at)
     user.sessions.create!(user_agent: request.user_agent,
                           ip_address: request.remote_ip).tap do |session|
       Current.session = session

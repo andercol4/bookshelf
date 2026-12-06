@@ -50,3 +50,6 @@ node_modules
 /.vscode
 # Private Kamal destination configs (servers, hosts, domain).
 /config/deploy.*.yml
+
+# Local planning docs (design specs and plans)
+/docs/superpowers/

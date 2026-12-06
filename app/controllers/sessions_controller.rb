@@ -8,7 +8,7 @@ class SessionsController < ApplicationController
 
   def create
     user = User.authenticate_by(params.permit(:email_address, :password))
-    if user
+    if user && !user.revoked?
       start_new_session_for user
       redirect_to after_authentication_url
     else

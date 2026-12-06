@@ -17,6 +17,9 @@ Rails.application.routes.draw do
   resources :series
 
   # Admin-only via AdminController
+  namespace :admin do
+    resources :users, only: [:index, :update]
+  end
   mount MissionControl::Jobs::Engine, at: "/jobs"
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 

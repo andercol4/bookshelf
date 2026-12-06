@@ -21,6 +21,16 @@ class InvitationsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
   end
 
+  test "navbar shows the Invite link to admins only" do
+    sign_in_as users(:one)
+    get books_path
+    assert_select "header nav a[href=?]", new_invitation_path, text: "Invite", count: 2
+
+    sign_in_as users(:reader)
+    get books_path
+    assert_select "a[href=?]", new_invitation_path, count: 0
+  end
+
   test "POST /invitations creates invitation and redirects" do
     sign_in_as users(:one)
     assert_difference "Invitation.count", 1 do

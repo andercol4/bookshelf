@@ -1,6 +1,7 @@
-<%# The book card's layout, larger. Phone: title and author, cover, then series, description and files.
-    md+: cover on the left; title, author, series, description and files stacked beside it. %>
-<article class="card max-w-5xl mx-auto md:p-8 grid md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] md:grid-rows-[auto_auto_auto_1fr] gap-x-8 gap-y-5">
+<%# The book card's layout, larger. Phone: no card, just title and author, cover, then series, description and files,
+    in one column held to the screen width. md+: in a card (the .card look), cover on the left; the rest stacked beside it. %>
+<article class="max-w-5xl mx-auto grid grid-cols-[minmax(0,1fr)] gap-x-8 gap-y-5
+                md:p-8 md:rounded-lg md:bg-white md:shadow-xl md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] md:grid-rows-[auto_auto_auto_1fr]">
   <header class="md:col-start-2">
     <h1 class="text-2xl md:text-3xl font-semibold text-gray-900"><%= @book.title %></h1>
     <p class="mt-1 text-lg text-gray-600"><%= @book.authors.map(&:name).join(", ") %></p>

@@ -1,0 +1,43 @@
+<% button_class = "bg-stone-50 border border-indigo-700 rounded-md px-2 text-indigo-700 hover:border-stone-50 hover:bg-indigo-600 hover:text-stone-50" %>
+<div class="max-w-4xl mx-auto p-6">
+  <h1 class="text-2xl font-bold mb-6">Users</h1>
+
+  <div class="overflow-x-auto rounded border bg-white">
+    <table class="w-full text-left text-sm">
+      <thead class="bg-slate-200 text-gray-900">
+        <tr>
+          <th scope="col" class="p-3">Email</th>
+          <th scope="col" class="p-3">Role</th>
+          <th scope="col" class="p-3">Status</th>
+          <th scope="col" class="p-3">Last sign-in</th>
+          <th scope="col" class="p-3"><span class="sr-only">Actions</span></th>
+        </tr>
+      </thead>
+      <tbody class="divide-y">
+        <% @users.each do |user| %>
+          <tr>
+            <td class="p-3"><%= user.email_address %></td>
+            <td class="p-3"><%= "Admin" if user.admin? %></td>
+            <td class="p-3">
+              <%= user.revoked? ? "Revoked on #{user.revoked_at.strftime("%b %-d, %Y")}" : "Active" %>
+            </td>
+            <td class="p-3">
+              <%= user.last_signed_in_at ? "#{time_ago_in_words(user.last_signed_in_at)} ago" : "Never" %>
+            </td>
+            <td class="p-3">
+              <% unless user == Current.user %>
+                <div class="flex gap-2 justify-end">
+                  <%= button_to user.admin? ? "Demote" : "Promote", admin_user_path(user), method: :patch,
+                        params: { change: user.admin? ? "demote" : "promote" }, class: button_class %>
+                  <%= button_to user.revoked? ? "Restore" : "Revoke", admin_user_path(user), method: :patch,
+                        params: { change: user.revoked? ? "restore" : "revoke" }, class: button_class,
+                        form: { data: { turbo_confirm: ("Revoke access for #{user.email_address}?" unless user.revoked?) } } %>
+                </div>
+              <% end %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</div>

@@ -29,10 +29,10 @@ module Authentication
   def find_session_by_cookie
     return unless cookies.signed[:session_id]
 
-    Session.joins(:user).where(users: { revoked_at: nil }).find_by(id: cookies.signed[:session_id])&.
-      tap do |session|
-      mark_active(session.user)
-    end
+    session = Session.joins(:user).where(users: { revoked_at: nil }).
+      find_by(id: cookies.signed[:session_id])
+    mark_active(session.user) if session
+    session
   end
 
   def mark_active(user)

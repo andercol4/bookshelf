@@ -13,6 +13,10 @@ class BookCopy < ApplicationRecord
 
   enum :book_format, { :ereader => 0, :audiobook => 1, :physical => 2 }
 
+  # File types per format, matching the import services that read them
+  # (BooksController::IMPORT_SERVICES_BY_EXTENSION).
+  FILE_EXTENSIONS = { "ereader" => %w(epub), "audiobook" => %w(m4b m4a mp4) }.freeze
+
   has_one_attached :file
 
   validate :file_attached?, if: :digital_copy?

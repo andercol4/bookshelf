@@ -1,21 +1,41 @@
-<%# An available format is a download button; a missing one is red with a slash through it. %>
-<% icons = {
+<%# An available format is a download button; a missing one is red with a slash through it.
+    manage: true (show page) adds an Add button to a missing format, and Replace and Delete for admins to a present one.
+    Add and Replace open the import form in the page's modal frame. %>
+<% labels = {
      "ereader" => ["Download Book", "No epub"],
      "audiobook" => ["Download Audio", "No audiobook"],
    } %>
-<div class="flex flex-col divide-y divide-gray-200">
-  <% icons.each do |format, (download_label, missing_label)| %>
+<% manage = local_assigns[:manage] %>
+<% admin = manage && policy(:admin).access? %>
+<div class="flex flex-col gap-2">
+  <% labels.each do |format, (download_label, missing_label)| %>
     <% copy = book.book_copies.find { |c| c.book_format == format && c.file.attached? } %>
-    <% icon = format_icon(format, slashed: !copy) %>
-    <% if copy %>
-      <%= link_to rails_blob_path(copy.file, disposition: "attachment"), title: download_label, data: { turbo: false },
-                  class: "flex items-center gap-1.5 px-2 py-1.5 text-sm text-indigo-700 hover:bg-indigo-600 hover:text-stone-50" do %>
-        <%= icon %><span><%= download_label %></span>
+    <% format_svg = format_icon(format, slashed: !copy) %>
+    <%# Wraps so Replace and Delete drop below the download button when they don't fit beside it. %>
+    <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+      <% if copy %>
+        <div class="flex-1">
+          <%= render "shared/button", url: rails_blob_path(copy.file, disposition: "attachment"),
+                label: download_label, icon: format_svg, data: { turbo: false } %>
+        </div>
+        <% if admin %>
+          <div class="ml-auto flex gap-x-4">
+            <%= render "shared/button", url: edit_book_book_copy_path(book, copy), label: "Replace",
+                  icon: icon("refresh-cw"), color: :stone, data: { turbo_frame: "modal" } %>
+            <%= render "shared/button", url: book_book_copy_path(book, copy), method: :delete, label: "Delete",
+                  icon: icon("x"), color: :red,
+                  form: { data: { turbo_confirm: "Delete the #{format_name(format)} file for #{book.title}?" } } %>
+          </div>
+        <% end %>
+      <% else %>
+        <span class="flex-1 flex items-center gap-1.5 px-3 py-1.5 text-sm text-red-600" title="<%= missing_label %>">
+          <%= format_svg %><span><%= missing_label %></span>
+        </span>
+        <% if manage %>
+          <%= render "shared/button", url: new_book_book_copy_path(book, book_format: format),
+                label: "Add #{format_name(format)}", data: { turbo_frame: "modal" } %>
+        <% end %>
       <% end %>
-    <% else %>
-      <span class="flex items-center gap-1.5 px-2 py-1.5 text-sm text-red-600" title="<%= missing_label %>">
-        <%= icon %><span><%= missing_label %></span>
-      </span>
-    <% end %>
+    </div>
   <% end %>
 </div>

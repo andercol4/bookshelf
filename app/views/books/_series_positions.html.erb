@@ -1,23 +1,30 @@
-<section id="book_series_positions" class="mt-6">
-  <h2 class="mb-2">Series</h2>
-  <ul class="space-y-1">
-    <% book.book_series_positions.includes(:series).each do |series_position| %>
-      <li class="flex items-baseline gap-3">
-        <span>
-          <%= series_position.series_name %>
-          <% if series_position.position %>
-            <span class="text-gray-500">#<%= number_with_precision(series_position.position, precision: 2, strip_insignificant_zeros: true) %></span>
-          <% end %>
-        </span>
-        <%= link_to "Change position", edit_book_book_series_position_path(book, series_position),
-              data: { turbo_frame: "modal" }, class: "text-sm text-indigo-600 hover:underline" %>
-        <%= button_to "Remove", book_book_series_position_path(book, series_position), method: :delete,
-              form: { data: { turbo_confirm: "Remove #{book.title} from #{series_position.series_name}?" } },
-              "aria-label": "Remove from #{series_position.series_name}",
-              class: "text-sm text-red-600 hover:underline" %>
-      </li>
-    <% end %>
-  </ul>
-  <%= link_to "Add to series", new_book_book_series_position_path(book),
-        data: { turbo_frame: "modal" }, class: "mt-2 inline-block text-sm text-indigo-600 hover:underline" %>
+<%# The series line under the author on the show page, with + Series at the far right. %>
+<% positions = book.book_series_positions.includes(:series) %>
+<% quiet_link = "text-sm text-stone-600 hover:text-gray-900 hover:underline rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600" %>
+<section id="book_series_positions" aria-label="Series" class="flex items-start gap-4">
+  <% if positions.any? %>
+    <ul class="flex-1 min-w-0 space-y-1">
+      <% positions.each do |series_position| %>
+        <li class="flex flex-wrap items-baseline gap-x-3">
+          <span class="text-gray-800">
+            <%= series_position.series_name %>
+            <% if series_position.position %>
+              <span class="text-gray-500">#<%= number_with_precision(series_position.position, precision: 2, strip_insignificant_zeros: true) %></span>
+            <% end %>
+          </span>
+          <%= link_to "Change position", edit_book_book_series_position_path(book, series_position),
+                data: { turbo_frame: "modal" }, class: quiet_link %>
+          <%= button_to "Remove", book_book_series_position_path(book, series_position), method: :delete,
+                form: { data: { turbo_confirm: "Remove #{book.title} from #{series_position.series_name}?" } },
+                "aria-label": "Remove from #{series_position.series_name}",
+                class: quiet_link %>
+        </li>
+      <% end %>
+    </ul>
+  <% else %>
+    <p class="flex-1 text-gray-500">Not in a series</p>
+  <% end %>
+  <%= link_to "+ Series", new_book_book_series_position_path(book),
+        data: { turbo_frame: "modal" }, aria: { label: "Add to series" },
+        class: "shrink-0 rounded-full py-1 px-3 text-sm font-medium text-stone-700 ring-1 ring-stone-300 hover:bg-stone-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600" %>
 </section>

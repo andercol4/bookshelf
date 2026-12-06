@@ -1,14 +1,21 @@
-<p>
-  <%= @book.title%>
-</p>
-<p>
-  <%= @book.description%>
-</p>
+<%# The book card's layout, larger. Phone: no card, just title and author, cover, then series, description and files,
+    in one column held to the screen width. md+: in a card (the .card look), cover on the left; the rest stacked beside it. %>
+<article class="max-w-5xl mx-auto grid grid-cols-[minmax(0,1fr)] gap-x-8 gap-y-5
+                md:p-8 md:rounded-lg md:bg-white md:shadow-xl md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] md:grid-rows-[auto_auto_auto_1fr]">
+  <header class="md:col-start-2">
+    <h1 class="text-2xl md:text-3xl font-semibold text-gray-900"><%= @book.title %></h1>
+    <p class="mt-1 text-lg text-gray-600"><%= @book.authors.map(&:name).join(", ") %></p>
+  </header>
 
-<% @book.book_copies.each do |copy| %>
-  <%= link_to copy.file.filename, rails_blob_path(copy.file, disposition: 'attachment') if copy.file.attached? %>
-<% end %>
+  <%= book_cover(@book, class: "w-40 md:w-full md:col-start-1 md:row-start-1 md:row-span-4 self-start rounded aspect-[2/3] object-cover") %>
 
-<%= book_cover(@book, class: "w-48 aspect-[2/3] object-cover rounded") %>
+  <div class="md:col-start-2"><%= render "series_positions", book: @book %></div>
 
-<%= render "series_positions", book: @book %>
+  <% if @book.description.present? %>
+    <div class="md:col-start-2 max-w-prose space-y-3 leading-relaxed text-gray-700"><%= simple_format(@book.description) %></div>
+  <% end %>
+
+  <section aria-label="Files" class="md:col-start-2 self-start border-t border-gray-200 pt-4">
+    <%= render "format_icons", book: @book, manage: true %>
+  </section>
+</article>

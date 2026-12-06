@@ -49,6 +49,24 @@ class EpubImportServiceTest < ActiveSupport::TestCase
     assert_nil book.reload.isbn
   end
 
+  test "into a given book: adds the copy there and keeps an existing cover" do
+    book = books(:two)
+    book.cover_image.attach(io: StringIO.new("old"), filename: "old.png", content_type: "image/png")
+
+    EpubImportService.call(fixture_file_upload("sample.epub", "application/epub+zip"), book:)
+
+    assert_equal "old.png", book.reload.cover_image.filename.to_s
+    assert book.book_copies.last.ereader?
+  end
+
+  test "adds the file's cover to a given book that has none" do
+    book = books(:two)
+
+    EpubImportService.call(fixture_file_upload("sample.epub", "application/epub+zip"), book:)
+
+    assert_equal "image/jpeg", book.reload.cover_image.blob.content_type
+  end
+
   test "queues a metadata lookup for the imported book" do
     file = fixture_file_upload("sample.epub", "application/epub+zip")
 

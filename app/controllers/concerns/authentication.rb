@@ -27,7 +27,9 @@ module Authentication
   end
 
   def find_session_by_cookie
-    Session.find_by(id: cookies.signed[:session_id]) if cookies.signed[:session_id]
+    return unless cookies.signed[:session_id]
+
+    Session.joins(:user).where(users: { revoked_at: nil }).find_by(id: cookies.signed[:session_id])
   end
 
   def request_authentication
@@ -40,6 +42,7 @@ module Authentication
   end
 
   def start_new_session_for(user)
+    user.touch(:last_signed_in_at)
     user.sessions.create!(user_agent: request.user_agent,
                           ip_address: request.remote_ip).tap do |session|
       Current.session = session

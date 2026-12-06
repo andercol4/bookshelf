@@ -62,8 +62,15 @@ class BooksController < ApplicationController
 
     respond_to do |format|
       if service
-        @book = service.call(file)
-        format.turbo_stream { render :create }
+        importer = service.new(file)
+        @book = importer.call
+        # A format the book already has is rejected; say so instead of listing the book again.
+        if importer.book_copy.persisted?
+          format.turbo_stream { render :create }
+        else
+          flash.now.alert = importer.book_copy.errors.full_messages.to_sentence
+          format.turbo_stream { render "show_errors" }
+        end
       else
         flash.alert = "Unsupported file type: #{extension}"
         format.turbo_stream { render "show_errors" }
